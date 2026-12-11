@@ -1,6 +1,6 @@
-// DOBBY en el celular · tu propia app (0.1.93). Primero internet (así cada versión nueva llega sola);
+// DOBBY en el celular · tu propia app (0.1.95). Primero internet (así cada versión nueva llega sola);
 // sin señal, la última copia. Lo que viene de Google (tus datos) nunca se guarda aquí.
-var CACHE = "dobby-0.1.93";
+var CACHE = "dobby-0.1.95";
 var SHELL = ["./", "index.html", "manifest.webmanifest", "iconos/dobby-180.png", "iconos/dobby-192.png", "iconos/dobby-512.png"];
 self.addEventListener("install", function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
