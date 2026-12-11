@@ -469,6 +469,29 @@ html.m-duo .m-title .m-dot{display:none}
 .m-more-body p{margin:0}
 .m-list strong{font-size:12px;color:var(--muted);font-weight:600}
 .m-list ul{margin:2px 0 0 16px;padding:0;font-size:13px}
+/* 0.1.96: notificaciones, Elfo libre desde el celular, buscar chats y un poco de vida en la racha. */
+.m-bell{position:relative}
+.m-bell-count{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:var(--bg);font-size:10.5px;font-weight:800;line-height:17px;text-align:center}
+.m-notes{max-height:78vh;overflow:auto}
+.m-notes-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.m-notes-head p{margin:0}
+.m-link{border:0;background:none;color:var(--accent);font-size:13px;min-height:32px;padding:0 4px}
+.m-notes-list{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.m-note{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:14px;padding:4px 6px 4px 4px;background:var(--surface)}
+.m-note-body{flex:1;display:flex;align-items:flex-start;gap:10px;border:0;background:none;text-align:left;padding:8px;min-width:0}
+.m-note-icon{font-size:20px;line-height:1.2}
+.m-note-words{display:flex;flex-direction:column;gap:1px;min-width:0}.m-note-words strong{font-size:14px}
+.m-note-close{border:0;background:none;color:var(--muted);min-width:36px;min-height:36px;padding:0;font-size:15px}
+.m-note-link{align-self:flex-start;font-size:13px;min-height:36px}
+.m-chats-search{width:calc(100% - 8px);margin:0 4px 6px;font:inherit;font-size:14px}
+.m-elf{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.m-elf-target{display:block;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:8px;padding:6px 8px}
+.m-elf-diff{max-height:180px;overflow:auto;font-size:11.5px;background:var(--soft);border-radius:8px;padding:6px 8px;margin:0}
+.m-elf .m-actions button{min-height:38px}
+@keyframes m-sway{0%,100%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(3deg) scale(1.04)}}
+.d-hero:not(.lit) .d-flame{animation:m-sway 3.6s ease-in-out infinite;transform-origin:50% 90%}
+.d-mini{animation:m-sway 2.2s ease-in-out infinite;transform-origin:50% 90%}
+@media (prefers-reduced-motion:reduce){.d-hero:not(.lit) .d-flame,.d-mini{animation:none}}
 </style>
 <style>/* Las cuatro poses de Gemini comparten una sola lámina, de izquierda a derecha. */
 [data-pose]::before {
@@ -570,6 +593,11 @@ html.m-duo .m-title .m-dot{display:none}
 .album-inspect [role="status"]:empty{display:none}
 @media(max-width:520px){.album-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.album-card{padding:6px 6px 8px}.album-card strong{font-size:15px}.album-set-label{width:100%}}
 @media(prefers-reduced-motion:reduce){.album-surface{transform:none;transition:none}.album-surface::after{transition:none}.album-surface.lit::after{opacity:0}.album-surface.chrome-print.lit::after{opacity:.21}}
+/* 0.1.96: Dobby respira (sube y baja un poco); con «Reducir movimiento» se queda quieto. */
+@keyframes dobby-respira { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-1.5deg); } }
+[data-pose]::before { animation: dobby-respira 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+[data-pose="celebra"]::before, [data-pose="semana"]::before { animation-duration: 1.6s; }
+@media (prefers-reduced-motion: reduce) { [data-pose]::before { animation: none; } }
 </style>
 </head>
 <body>
@@ -578,6 +606,7 @@ html.m-duo .m-title .m-dot{display:none}
     <button id="m-menu" type="button" class="m-round" aria-label="Menú: secciones y chats" aria-expanded="false" aria-controls="m-drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg></button>
     <button id="m-title-box" type="button" class="m-title" aria-live="polite"><span id="m-title">DOBBY</span><span id="m-pc" class="m-dot" aria-hidden="true"></span></button>
     <button id="m-shop-button" class="m-wallet" type="button" aria-controls="m-shop" aria-pressed="false" hidden><span class="m-coin" aria-hidden="true"></span><span id="m-balance">0</span><span class="m-wallet-label">Tienda</span></button>
+    <button id="m-bell" type="button" class="m-round m-bell" aria-label="Notificaciones" aria-controls="m-notes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span id="m-bell-count" class="m-bell-count"></span></button>
     <button id="m-new" type="button" class="m-round" aria-label="Chat nuevo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
   </header>
   <p id="m-restart" class="m-warn" role="alert" hidden></p>
@@ -646,8 +675,8 @@ html.m-duo .m-title .m-dot{display:none}
     <nav class="m-dock" id="m-dock" aria-label="Navegación principal">
       <button type="button" data-dock="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg><span>Inicio</span></button>
       <button type="button" data-dock="game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3c0 5 6 6 6 12a7 7 0 0 1-14 0c0-3 2-5 4-7 0 3 1 4 2 4 1-3 0-5 2-9Z"/></svg><span>Racha</span></button>
-      <button type="button" data-dock="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 1 1 2-3m3 2h12M3 13l1 1 2-3m3 2h12M3 20l1 1 2-3m3 2h12"/></svg><span>Tareas</span></button>
-      <button type="button" data-dock="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg><span>Más</span></button>
+      <button type="button" data-dock="elfo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8Z"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9ZM5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6Z"/></svg><span>Elfo</span></button>
+      <button type="button" data-dock="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Vacantes</span></button>
     </nav>
   </main>
 </div>
@@ -661,7 +690,9 @@ html.m-duo .m-title .m-dot{display:none}
     <button type="button" class="m-nav" data-tab="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Vacantes</span></button>
     <button type="button" class="m-nav" data-tab="apply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg><span>Registrar CV</span></button>
     <button type="button" class="m-nav" data-tab="style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 22 9.7C22 5.9 17.5 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg><span>Estilo</span></button>
+    <button type="button" class="m-nav" id="m-notes-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Notificaciones</span><span id="m-notes-count" class="m-fine"></span></button>
     <p class="m-drawer-label">Recientes</p>
+    <input id="m-chats-search" class="m-chats-search" type="search" placeholder="Buscar en tus chats" autocomplete="off" aria-label="Buscar en tus chats">
     <div id="m-chats-list" class="m-chats"></div>
     <div class="m-drawer-foot">
       <p id="m-sync" class="m-fine" role="status" aria-live="polite">Leyendo tu Google Drive…</p>
@@ -671,11 +702,19 @@ html.m-duo .m-title .m-dot{display:none}
     </div>
   </nav>
 </div>
+<div id="m-notes" class="m-ask" hidden>
+  <div class="m-ask-box m-sheet m-notes" role="dialog" aria-modal="true" aria-labelledby="m-notes-title">
+    <div class="m-notes-head"><p id="m-notes-title"><strong>Notificaciones</strong></p><button type="button" id="m-notes-clear" class="m-link">Quitar todas</button></div>
+    <div id="m-notes-list" class="m-notes-list"></div>
+    <button type="button" id="m-notes-close">Cerrar</button>
+  </div>
+</div>
 <div id="m-modes" class="m-ask" hidden>
   <div class="m-ask-box m-sheet" role="dialog" aria-modal="true" aria-labelledby="m-modes-title">
     <p id="m-modes-title"><strong>¿Quién contesta?</strong></p>
     <button type="button" class="m-option" data-mode="auto"><strong>Auto</strong><span>Lo sencillo, Gemini gratis aquí mismo. Lo pesado va como recado a tu PC.</span></button>
     <button type="button" class="m-option" data-mode="gemini"><strong>Gemini gratis</strong><span>Todo aquí, sin tu PC. En el nivel gratis, Google puede usar lo que le escribas.</span></button>
+    <button type="button" class="m-option" data-mode="elfo"><strong>🧝 Elfo libre (tu PC)</strong><span>Tu PC hace cosas por ti: archivos, comandos y apps. Cada acción te pide permiso aquí antes.</span></button>
     <button type="button" class="m-option" data-mode="pc"><strong>Mi PC</strong><span>Todo como recado a tu PC, con tus planes. Para lo privado.</span></button>
   </div>
 </div>
@@ -1606,7 +1645,7 @@ html.m-duo .m-title .m-dot{display:none}
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
-<script>window.DOBBY_APP_VERSION = "0.1.95";</script>
+<script>window.DOBBY_APP_VERSION = "0.1.96";</script>
 <script>// DOBBY en el celular (0.1.63): Racha y monedas, Vacantes, Registrar CV y Estilo. Desde 0.1.64, un chat con DOBBY:
 // lo sencillo lo contesta Gemini gratis aquí mismo; lo pesado va como recado a tu PC, que contesta con tus planes.
 // Corre dentro de la app web de Google Apps Script (static/movil/Code.gs): lee lo que dejó la PC (datos/pc.json) y lo que
@@ -1629,7 +1668,7 @@ html.m-duo .m-title .m-dot{display:none}
 
   // Piezas sin pantalla (tests/test_frontend.cjs las prueba con Node).
   function emptyMine(device) {
-    return {format: "dobby-celular-1", device: device, events: [], vacancy_changes: [], applications: [], job_requests: [], rewards: [], rules: [], tasks: [],
+    return {format: "dobby-celular-1", device: device, events: [], vacancy_changes: [], applications: [], job_requests: [], elf_answers: [], rewards: [], rules: [], tasks: [],
       sections: [], messages: [], region: null, appearance: null, started_week: null, saved_at: null};
   }
   function newest(a, b) { return String((b && b.updated_at) || "") >= String((a && a.updated_at) || "") ? b : a; }
@@ -1816,8 +1855,8 @@ html.m-duo .m-title .m-dot{display:none}
       return {role: "it", who: "Gemini gratis" + (answer.model ? " · " + answer.model : ""), why: answer.note || "", text: answer.text,
         state: answer.status === "error" ? "problem" : "ok"};
     }
-    var why = "Fue a tu PC" + (message.reason ? ": " + message.reason : "") + (message.web && !/internet/.test(message.reason || "") ? " · con búsqueda en internet" : "");
-    if (!answer) return {role: "it", who: "Recado para tu PC", why: why, state: "wait"};
+    var why = (message.elfo ? "En tu PC · te pregunta antes de cada acción" : "Fue a tu PC") + (message.reason && !message.elfo ? ": " + message.reason : "") + (message.web && !/internet/.test(message.reason || "") ? " · con búsqueda en internet" : "");
+    if (!answer) return {role: "it", who: message.elfo ? "🧝 Elfo libre" : "Recado para tu PC", why: why, state: "wait", id: message.id};
     if (answer.status !== "ok") return {role: "it", who: "Tu PC", why: why, text: answer.text, state: "problem"};
     return {role: "it", who: "Tu PC" + (answer.provider ? " · " + answer.provider : "") + (answer.model ? " · " + answer.model : "")
       + (answer.searched ? " · 🌐 buscó en internet" : ""), why: why, text: answer.text, state: "ok"};
@@ -2067,6 +2106,7 @@ html.m-duo .m-title .m-dot{display:none}
       app.mine.appearance = newest(app.mine.appearance, local.appearance);
       app.mine.messages = union([app.mine.messages, local.messages], "id");
       app.mine.job_requests = union([app.mine.job_requests, local.job_requests], "id");
+      app.mine.elf_answers = union([app.mine.elf_answers, local.elf_answers], "id");
     }
     if (!app.thread) app.thread = app.mine.thread || J.newId();
     root.DobbyRegion.adopt(newest(app.pc && app.pc.region, app.mine.region));
@@ -2173,7 +2213,7 @@ html.m-duo .m-title .m-dot{display:none}
       : state.at ? "Tu PC está apagada (última vez " + ago(state.at, Date.now()) + "): los recados se contestan al prenderla." : "Tu PC todavía no ha dado señales.";
   }
   function localHour() { return Number(root.DobbyRegion.parts(new Date()).hour); }
-  var MODE_NAMES = {auto: "Auto", gemini: "Gemini gratis", pc: "Mi PC"};
+  var MODE_NAMES = {auto: "Auto", gemini: "Gemini gratis", pc: "Mi PC", elfo: "Elfo libre"};
   var TAB_NAMES = {game: "Racha y monedas", jobs: "Vacantes", apply: "Registrar CV", style: "Estilo"};
   function renderTop() {
     var state = online(), title = TAB_NAMES[app.tab];
@@ -2192,7 +2232,10 @@ html.m-duo .m-title .m-dot{display:none}
     $("m-shop-button").setAttribute("aria-pressed", String(shop));
     $("m-shop").hidden = !shop;
     $("m-game-progress").hidden = shop;
-    var current = tasks ? "tasks" : game ? "game" : app.tab === "chat" ? "chat" : "more";
+    var current = game ? "game" : app.tab === "jobs" ? "jobs" : app.tab === "chat" ? (app.mode === "elfo" ? "elfo" : "chat") : "";
+    var notes = notifications();
+    $("m-bell").hidden = !notes.length || game; $("m-bell-count").textContent = notes.length > 9 ? "9+" : String(notes.length);
+    $("m-bell").setAttribute("aria-label", "Notificaciones: " + notes.length);
     document.querySelectorAll("[data-dock]").forEach(function (item) {
       if (item.getAttribute("data-dock") === current) item.setAttribute("aria-current", "page");
       else item.removeAttribute("aria-current");
@@ -2224,8 +2267,10 @@ html.m-duo .m-title .m-dot{display:none}
     $("m-mode").hidden = onPc;
     $("m-mode-name").textContent = MODE_NAMES[app.mode];
     $("m-chat-web").setAttribute("aria-pressed", String(app.web));
-    $("m-chat-note").hidden = !onPc && !app.web;
+    var elfo = !onPc && app.mode === "elfo";
+    $("m-chat-note").hidden = !onPc && !app.web && !elfo;
     $("m-chat-note").textContent = onPc ? "💻 Chat de tu PC" + (entry && entry.project ? " · " + entry.project : "") + ": lo que escribas va como recado a esta conversación."
+      : elfo ? "🧝 Elfo libre: tu PC hace cosas por ti (archivos, comandos, apps). Antes de cada acción te pregunta aquí; tarda 1–3 min en ir y volver por Drive."
       : "🌐 El próximo mensaje va a tu PC y busca en internet.";
     items.forEach(function (item) {
       if (item.role === "me") { nodes.push(el("div", item.text, "m-msg me")); return; }
@@ -2233,6 +2278,7 @@ html.m-duo .m-title .m-dot{display:none}
       bubble.appendChild(el("span", item.who, "m-who"));
       if (item.why) bubble.appendChild(el("span", item.why, "m-why"));
       if (item.state === "thinking") bubble.appendChild(dots("Pensando"));
+      else if (item.state === "wait" && elfQuestion(item.id)) bubble.appendChild(elfCard(item.id));
       else if (item.state === "wait") bubble.appendChild(dots(state.online ? "Esperando a tu PC, que está prendida" : "Esperando a que prendas tu PC"));
       else bubble.appendChild(formatted(item.text));
       nodes.push(bubble);
@@ -2246,12 +2292,20 @@ html.m-duo .m-title .m-dot{display:none}
   }
   function open(key) {
     app.thread = key; app.tab = "chat"; app.seen = null;
+    // Opening the chat reads what your PC answered there: its notifications go away.
+    if (app.mine) (app.mine.messages || []).forEach(function (message) { if (message.thread === key && ((app.pc && app.pc.answers) || {})[message.id]) dismiss("pc:" + message.id); });
+    var mineHere = app.mine ? (app.mine.messages || []).filter(function (message) { return message.thread === key; }) : [];
+    if (mineHere.length) app.mode = mineHere[mineHere.length - 1].elfo ? "elfo" : app.mode === "elfo" ? "auto" : app.mode;  // An Elfo chat continues in Elfo.
     if (app.mine) app.mine.thread = key;
     closeDrawer(); render(); root.scrollTo(0, 0);
   }
   function renderChatList() {
     var box = $("m-chats-list"), now = Date.now(), nodes = [];
-    var entries = chatList(app.pc, app.mine);
+    var all = chatList(app.pc, app.mine), query = $("m-chats-search").value.trim().toLowerCase();
+    // 0.1.96: los 4 más recientes; los demás, buscándolos.
+    var entries = query ? all.filter(function (entry) { return (String(entry.title || "") + " " + String(entry.project || "")).toLowerCase().indexOf(query) >= 0; }) : all.slice(0, 4);
+    var count = notifications().length;
+    $("m-notes-count").textContent = count ? " · " + count : "";
     if (!app.pc || !Array.isArray(app.pc.chats)) nodes.push(el("p", "Los chats de tu PC aparecen aquí cuando tu PC tenga DOBBY 0.1.65 o más nuevo prendido (o si en Ajustes → Celular están apagados).", "m-fine m-drawer-label"));
     if (!entries.length) nodes.push(el("p", "Todavía no hay chats.", "m-fine m-drawer-label"));
     entries.forEach(function (entry) {
@@ -2261,8 +2315,88 @@ html.m-duo .m-title .m-dot{display:none}
       if (app.tab === "chat" && entry.key === app.thread) item.setAttribute("aria-current", "true");
       nodes.push(item);
     });
+    if (!query && all.length > 4) nodes.push(el("p", "Busca arriba para ver tus otros " + (all.length - 4) + " chats.", "m-fine m-drawer-label"));
+    if (query && !entries.length) nodes.push(el("p", "Ningún chat dice «" + query + "».", "m-fine m-drawer-label"));
     box.replaceChildren.apply(box, nodes);
   }
+  // Elfo libre desde el celular (0.1.96): la pregunta de tu PC y tu «Sí» o «No», que vuelve por Drive.
+  function elfQuestion(id) {
+    var question = id && ((app.pc && app.pc.elf_questions) || {})[id];
+    if (!question) return null;
+    var answered = (app.mine.elf_answers || []).some(function (item) { return item.permission === question.id; });
+    return answered ? Object.assign({answered: true}, question) : question;
+  }
+  function elfCard(id) {
+    var question = elfQuestion(id), box = el("div", null, "m-elf");
+    box.appendChild(el("strong", "🧝 " + (question.title || "Tu PC pide permiso") + (question.provider ? " · " + question.provider : "")));
+    if (question.target) box.appendChild(el("code", question.target, "m-elf-target"));
+    if (question.note) box.appendChild(el("span", question.note, "m-fine"));
+    if (question.diff && question.diff.length) { var diff = el("pre", question.diff.join("\n"), "m-elf-diff"); box.appendChild(diff); }
+    if (question.warning) box.appendChild(el("span", "⚠️ " + question.warning, "m-fine"));
+    if (question.answered) { box.appendChild(dots("Respuesta enviada; tu PC sigue en 1–2 min")); return box; }
+    var row = el("div", null, "m-actions");
+    function choose(choice, label, kind) {
+      row.appendChild(button(label, function () {
+        app.mine.elf_answers = union([app.mine.elf_answers, [{id: J.newId(), request: question.request, permission: question.id, choice: choice, at: J.stamp(new Date())}]], "id");
+        render(); save("Respuesta enviada: tu PC sigue en 1–2 min.");
+      }, kind));
+    }
+    if (question.options && question.options.length) question.options.forEach(function (option, index) { choose(option.id, option.label, index ? "" : "m-primary"); });
+    else choose("allow", "Sí, hazlo", "m-primary");
+    choose("deny", "No");
+    choose("stop", "No, y detener");
+    box.appendChild(row);
+    box.appendChild(el("span", "Si no contestas en 15 min cuenta como «No».", "m-fine"));
+    return box;
+  }
+  // Notificaciones (0.1.96): lo que tu PC terminó, en un solo lugar; las quitas y no vuelven en este celular.
+  var SEEN_NOTES = "dobby.avisos.quitados";
+  function dismissed() { try { return parse(root.localStorage.getItem(SEEN_NOTES)) || {}; } catch (error) { return {}; } }
+  function dismiss(id) {
+    var gone = dismissed(); gone[id] = Date.now();
+    var keys = Object.keys(gone).sort(function (a, b) { return gone[b] - gone[a]; }).slice(0, 300), kept = {};
+    keys.forEach(function (key) { kept[key] = gone[key]; });
+    try { root.localStorage.setItem(SEEN_NOTES, JSON.stringify(kept)); } catch (error) { /* It shows again next time. */ }
+  }
+  function notifications() {
+    if (!app.mine) return [];
+    var gone = dismissed(), notes = [], answers = (app.pc && app.pc.answers) || {}, questions = (app.pc && app.pc.elf_questions) || {};
+    (app.mine.messages || []).forEach(function (message) {
+      if (message.route !== "pc") return;
+      if (questions[message.id] && !elfQuestion(message.id).answered)
+        notes.push({id: "elf:" + questions[message.id].id, icon: "🧝", title: "Elfo libre pide permiso", text: questions[message.id].title + ": " + String(questions[message.id].target || "").slice(0, 80), at: message.at, go: function () { open(message.thread); }});
+      var answer = answers[message.id];
+      if (answer && !(app.tab === "chat" && app.thread === message.thread) && Date.now() - Date.parse(answer.at || message.at) < 3 * 86400000)
+        notes.push({id: "pc:" + message.id, icon: answer.status === "ok" ? "💻" : "⚠️", title: answer.status === "ok" ? "Tu PC contestó" : "Tu PC no pudo contestar",
+          text: "«" + String(message.text).slice(0, 60) + "»", at: answer.at || message.at, go: function () { open(message.thread); }});
+    });
+    jobAsked().forEach(function (request) {
+      var answer = jobAnswers()[request.id];
+      if (!answer) return;
+      var text = answer.error ? answer.error : request.kind === "rate" ? (VERDICTS[answer.verdict] || "") + " · " + (answer.title || "")
+        : request.kind === "cv" ? (answer.action === "reused" ? "Te sirve tu CV «" : "CV nuevo: «") + ((answer.cv || {}).title || "") + "»" : "Agregado a Tus CV: «" + ((answer.cv || {}).title || "") + "»";
+      notes.push({id: "job:" + request.id, icon: answer.error ? "⚠️" : request.kind === "rate" ? "✨" : "📄", text: text, at: answer.at || request.at, request: request,
+        title: request.kind === "rate" ? "Plaza calificada" : request.kind === "cv" ? "CV listo" : "CV agregado", go: function () { navigate("jobs"); }});
+    });
+    return notes.filter(function (note) { return !gone[note.id]; }).sort(function (a, b) { return String(b.at) < String(a.at) ? -1 : 1; });
+  }
+  function renderNotes() {
+    var list = $("m-notes-list"), notes = notifications();
+    if (!notes.length) { list.replaceChildren(el("p", "No tienes notificaciones.", "m-fine")); return; }
+    list.replaceChildren.apply(list, notes.map(function (note) {
+      var row = el("div", null, "m-note"), body = button("", function () { $("m-notes").hidden = true; note.go(); }, "m-note-body");
+      body.appendChild(el("span", note.icon, "m-note-icon"));
+      var words = el("span", null, "m-note-words"); words.appendChild(el("strong", note.title)); words.appendChild(el("span", note.text, "m-fine"));
+      if (note.at) words.appendChild(el("span", ago(note.at, Date.now()), "m-fine"));
+      body.appendChild(words); row.appendChild(body);
+      if (note.request && note.request.kind === "cv" && !jobAnswers()[note.request.id].error && (jobAnswers()[note.request.id].cv || {}).pdf)
+        row.appendChild(button("Bajar", function () { downloadCv(jobAnswers()[note.request.id].cv); }));
+      var close = button("✕", function () { dismiss(note.id); renderNotes(); render(); }, "m-note-close"); close.setAttribute("aria-label", "Quitar: " + note.title);
+      row.appendChild(close);
+      return row;
+    }));
+  }
+  function openNotes() { renderNotes(); $("m-notes").hidden = false; }
   function openDrawer() {
     if (app.mine) renderChatList();
     $("m-drawer").hidden = false; $("m-menu").setAttribute("aria-expanded", "true");
@@ -2281,8 +2415,10 @@ html.m-duo .m-title .m-dot{display:none}
   function watch() {  // While a recado waits and the app is open, read Drive every 30 s to bring its answer.
     var pending = (app.mine.messages || []).some(function (message) { return message.route === "pc" && !((app.pc && app.pc.answers) || {})[message.id]; })
       || (app.mine.job_requests || []).some(function (request) { return !jobAnswers()[request.id]; });
-    if (pending && !app.timer) app.timer = setInterval(function () { if (!document.hidden) refresh(); }, 30000);
-    if (!pending && app.timer) { clearInterval(app.timer); app.timer = null; }
+    // 0.1.96: with Elfo libre waiting on you, every 15 s; otherwise every 20 s (before, 30 s).
+    var every = pending && Object.keys((app.pc && app.pc.elf_questions) || {}).length ? 15000 : 20000;
+    if (app.timer && (!pending || app.every !== every)) { clearInterval(app.timer); app.timer = null; }
+    if (pending && !app.timer) { app.every = every; app.timer = setInterval(function () { if (!document.hidden) refresh(); }, every); }
   }
   function refresh() {
     return call("datos").then(function (data) {
@@ -2296,6 +2432,7 @@ html.m-duo .m-title .m-dot{display:none}
   }
   function toPc(message, reason, web) {
     var copy = Object.assign({}, message, {route: "pc", reason: reason || message.reason || "", web: Boolean(web || message.web), updated_at: J.stamp(new Date())});
+    if (message.elfo) copy.elfo = true;
     delete copy.answer;
     keep(copy); render();
     save(online().online ? "Recado enviado: tu PC está prendida y contesta en 1–2 min." : "Recado guardado: tu PC lo contesta cuando la prendas.");
@@ -2356,7 +2493,9 @@ html.m-duo .m-title .m-dot{display:none}
     if (decision.route === "gemini" && app.mode === "auto" && (app.hasKey === false || (app.code && app.code < neededCode())))
       decision = {route: "pc", reason: app.hasKey === false ? "falta la clave de Gemini" : "falta actualizar el código de Google"};
     var history = conversationView(app.pc, app.mine, key, app.thinking), now = J.stamp(new Date());
+    if (!onPc && app.mode === "elfo") decision = {route: "pc", reason: "Elfo libre"};  // 0.1.96: tu PC actúa, pidiéndote permiso aquí.
     var message = {id: J.newId(), thread: key, at: now, updated_at: now, text: text, route: decision.route, reason: decision.reason || ""};
+    if (!onPc && app.mode === "elfo") message.elfo = true;
     if (onPc) message.conversation = key.slice(3);
     app.web = false;
     if (decision.route === "pc") return toPc(message, decision.reason, decision.web);
@@ -2471,6 +2610,12 @@ html.m-duo .m-title .m-dot{display:none}
     });
     section.replaceChildren(hero, root.DobbyAlbum.packStatus(view.album, function () { navigate("album"); }), tasks, stats, goal, history, moves);
   }
+  function rotating(list, hour, size) {  // A window of «size» that moves each hour, so all of them show up during the day.
+    if (list.length <= size) return list;
+    var start = (hour * size) % list.length, out = [];
+    for (var index = 0; index < size; index++) out.push(list[(start + index) % list.length]);
+    return out;
+  }
   function renderTasks(view, allTasks) {
     // Las tareas que dan monedas.
     // 0.1.80: por secciones (Salud, Trabajo, Emocional o las tuyas), con veces por día o semana y días fijos.
@@ -2482,8 +2627,12 @@ html.m-duo .m-title .m-dot{display:none}
     if (!allTasks && !daily.length) tasks.appendChild(el("p", "Hoy no tienes tareas programadas.", "d-sub"));
     if (allTasks && !view.tasks.length) tasks.appendChild(el("p", "Aún no tienes tareas. Añade algo que quieras hacer seguido: ir al gym, estudiar inglés…", "d-sub"));
     if (!allTasks) {
-      daily.forEach(function (task) { tasks.appendChild(taskRow(task)); });
-      tasks.appendChild(button("Ver todas mis tareas", function () { navigate("tasks"); }, "d-link"));
+      // 0.1.96: con muchas tareas, aquí salen 4 pendientes que rotan cada hora; todas están en «Tareas».
+      var open = daily.filter(function (task) { return !task.done; }), shown = rotating(open, localHour(), 4);
+      shown.forEach(function (task) { tasks.appendChild(taskRow(task)); });
+      if (daily.length && !open.length) tasks.appendChild(el("p", "¡Todas las de hoy hechas! 🎉", "d-sub"));
+      else if (open.length > shown.length) tasks.appendChild(el("p", "Ahora: " + shown.length + " de " + open.length + " pendientes · cambian cada hora", "d-sub"));
+      tasks.appendChild(button("📋 Tareas · ver todas" + (view.tasks.length ? " (" + view.tasks.length + ")" : ""), function () { navigate("tasks"); }, "d-link"));
       return tasks;
     }
     var groups = (view.sections || []).map(function (section) { return [section, view.tasks.filter(function (task) { return task.section === section.id; })]; })
@@ -2855,8 +3004,11 @@ html.m-duo .m-title .m-dot{display:none}
     var nodes = [];
     if (app.pc) {
       var tools = el("div", null, "m-job-tools"); tools.appendChild(rateTool()); tools.appendChild(cvTool()); nodes.push(tools);
-      var recent = jobAsked().slice(0, 4);
-      if (recent.length) { var asked = el("div", null, "m-asked-list"); recent.forEach(function (request) { asked.appendChild(answerView(request)); }); nodes.push(asked); }
+      // 0.1.96: lo que tu PC ya contestó va a Notificaciones (🔔); aquí solo lo que espera.
+      var waitingJobs = jobAsked().filter(function (request) { return !jobAnswers()[request.id]; }).slice(0, 4);
+      if (waitingJobs.length) { var asked = el("div", null, "m-asked-list"); waitingJobs.forEach(function (request) { asked.appendChild(answerView(request)); }); nodes.push(asked); }
+      var ready = notifications().filter(function (note) { return /^job:/.test(note.id); }).length;
+      if (ready) nodes.push(button("🔔 " + ready + (ready === 1 ? " respuesta de tu PC" : " respuestas de tu PC"), openNotes, "m-note-link"));
     }
     var bar = el("div", null, "m-filters");
     Object.keys(filters).forEach(function (key) {
@@ -2967,7 +3119,9 @@ html.m-duo .m-title .m-dot{display:none}
     document.querySelectorAll("[data-dock]").forEach(function (item) {
       item.addEventListener("click", function () {
         var destination = item.getAttribute("data-dock");
-        if (destination === "more") openDrawer(); else navigate(destination);
+        if (destination === "elfo") { app.mode = "elfo"; open(J.newId()); return; }  // 0.1.96: Elfo libre con tu PC.
+        if (destination === "chat" && app.mode === "elfo") app.mode = "auto";
+        navigate(destination);
       });
     });
     document.querySelectorAll(".m-nav[data-tab]").forEach(function (item) {
@@ -2981,6 +3135,11 @@ html.m-duo .m-title .m-dot{display:none}
     document.querySelector(".m-nav[data-new]").addEventListener("click", function () { open(J.newId()); $("m-chat-text").focus(); });
     $("m-new").addEventListener("click", function () { open(J.newId()); $("m-chat-text").focus(); });
     $("m-menu").addEventListener("click", openDrawer);
+    $("m-bell").addEventListener("click", openNotes);
+    $("m-notes-open").addEventListener("click", function () { closeDrawer(); openNotes(); });
+    $("m-notes-close").addEventListener("click", function () { $("m-notes").hidden = true; });
+    $("m-notes-clear").addEventListener("click", function () { notifications().forEach(function (note) { dismiss(note.id); }); renderNotes(); render(); });
+    $("m-chats-search").addEventListener("input", renderChatList);
     document.querySelector("[data-close]").addEventListener("click", closeDrawer);
     $("m-title-box").addEventListener("click", function () { toast(pcLine(online())); });
     $("m-refresh").addEventListener("click", function () { closeDrawer(); load(); });
