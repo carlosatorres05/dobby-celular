@@ -1652,7 +1652,7 @@ html.m-duo .m-title .m-dot{display:none}
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
-<script>window.DOBBY_APP_VERSION = "0.1.97";</script>
+<script>window.DOBBY_APP_VERSION = "0.1.98";</script>
 <script>// DOBBY en el celular (0.1.63): Racha y monedas, Vacantes, Registrar CV y Estilo. Desde 0.1.64, un chat con DOBBY:
 // lo sencillo lo contesta Gemini gratis aquí mismo; lo pesado va como recado a tu PC, que contesta con tus planes.
 // Corre dentro de la app web de Google Apps Script (static/movil/Code.gs): lee lo que dejó la PC (datos/pc.json) y lo que
@@ -1675,7 +1675,7 @@ html.m-duo .m-title .m-dot{display:none}
 
   // Piezas sin pantalla (tests/test_frontend.cjs las prueba con Node).
   function emptyMine(device) {
-    return {format: "dobby-celular-1", device: device, events: [], vacancy_changes: [], applications: [], job_requests: [], elf_answers: [], rewards: [], rules: [], tasks: [],
+    return {format: "dobby-celular-1", device: device, events: [], vacancy_changes: [], applications: [], job_requests: [], elf_answers: [], restart_requests: [], rewards: [], rules: [], tasks: [],
       sections: [], messages: [], region: null, appearance: null, started_week: null, saved_at: null};
   }
   function newest(a, b) { return String((b && b.updated_at) || "") >= String((a && a.updated_at) || "") ? b : a; }
@@ -2117,6 +2117,7 @@ html.m-duo .m-title .m-dot{display:none}
       app.mine.messages = union([app.mine.messages, local.messages], "id");
       app.mine.job_requests = union([app.mine.job_requests, local.job_requests], "id");
       app.mine.elf_answers = union([app.mine.elf_answers, local.elf_answers], "id");
+      app.mine.restart_requests = union([app.mine.restart_requests, local.restart_requests], "id");
     }
     if (!app.thread) app.thread = app.mine.thread || J.newId();
     root.DobbyRegion.adopt(newest(app.pc && app.pc.region, app.mine.region));
@@ -2401,7 +2402,18 @@ html.m-duo .m-title .m-dot{display:none}
   function restartId() { return "sys:restart:" + ((app.alive && app.alive.restart) || (app.pc && app.pc.restart) || ""); }
   function systemNotes() {
     var notes = [], restart = restartNotice(app.pc, app.alive);
-    if (restart) notes.push({id: restartId(), icon: "⚠️", important: true, title: "Reinicia DOBBY en tu PC", text: restart, at: (app.alive && app.alive.at) || null, go: function () {}});
+    if (restart) {
+      // 0.1.98: «Reiniciar DOBBY» from here; if not, the PC restarts by itself 2 h after saving the new version.
+      var saved = (app.alive && app.alive.restart) || (app.pc && app.pc.restart), when = (app.alive && app.alive.restart_at) || (app.pc && app.pc.restart_at);
+      var asked = (app.mine.restart_requests || []).some(function (item) { return item.version === saved; });
+      var text = asked ? "Pediste reiniciarlo: tu PC lo hace en 1–2 min, cuando termine lo que esté haciendo."
+        : "Tu PC tiene guardada la " + saved + " pero sigue con la anterior." + (when ? " Se reinicia sola a eso de las " + Number(root.DobbyRegion.parts(new Date(when)).hour) + " h si no la estás usando." : "");
+      notes.push({id: restartId(), icon: "⚠️", important: true, title: "Reinicia DOBBY en tu PC", text: text, at: (app.alive && app.alive.at) || null, go: function () {},
+        action: asked ? null : {label: "Reiniciar DOBBY", run: function () {
+          app.mine.restart_requests = union([app.mine.restart_requests, [{id: J.newId(), version: saved, at: J.stamp(new Date())}]], "id");
+          render(); renderNotes(); save("Tu PC se reinicia en 1–2 min, cuando termine lo que esté haciendo.");
+        }}});
+    }
     if (app.code && app.code < neededCode())
       notes.push({id: "sys:code:" + neededCode(), icon: "⚠️", important: true, title: "Actualiza el código de Google", text: $("m-code").textContent || "Tu código de Google es viejo: en tu PC, Ajustes → Celular → Tu propia app.", go: function () {}});
     return notes;
@@ -2441,6 +2453,7 @@ html.m-duo .m-title .m-dot{display:none}
       body.appendChild(words); row.appendChild(body);
       if (note.request && note.request.kind === "cv" && !jobAnswers()[note.request.id].error && (jobAnswers()[note.request.id].cv || {}).pdf)
         row.appendChild(button("Bajar", function () { downloadCv(jobAnswers()[note.request.id].cv); }));
+      if (note.action) row.appendChild(button(note.action.label, note.action.run, "m-primary"));
       var close = button("✕", function () { dismiss(note.id); renderNotes(); render(); }, "m-note-close"); close.setAttribute("aria-label", "Quitar: " + note.title);
       row.appendChild(close);
       return row;
