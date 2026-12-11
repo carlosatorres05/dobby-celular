@@ -746,7 +746,9 @@ html.m-duo .m-title .m-dot{display:none}
   }
   function money(pounds) {
     const mx = prefs.currency === "MXN";
-    return (mx ? "MX$" : "£") + (Number(pounds) * (mx ? prefs.rate : 1)).toFixed(2);
+    const pennies = Math.round(Number(pounds) * 100);
+    const cents = mx ? Math.sign(pennies) * Math.round(Math.abs(pennies) * Math.round(prefs.rate * 100) / 100) : pennies;
+    return (mx ? "MX$" : "£") + (cents / 100).toFixed(2);
   }
   function pounds(input, currency = prefs.currency) {
     const text = String(input).trim().replace(",", ".");
@@ -2460,7 +2462,7 @@ html.m-duo .m-title .m-dot{display:none}
     view.history.forEach(function (item) {
       var row = el("div", null, "d-move" + (item.undone ? " undone" : ""));
       var info = el("div", null, "d-task-info");
-      info.appendChild(el("span", root.DobbyRegion.movement(item.label)));
+      info.appendChild(el("span", item.reason === "cash" ? root.DobbyRegion.movement(item.label) : item.label));
       info.appendChild(el("span", new Date(item.at).toLocaleString("es-MX", {timeZone: root.DobbyRegion.zone(), day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}), "d-sub"));
       row.appendChild(info);
       row.appendChild(el("span", item.coins ? (item.coins > 0 ? "+" : "") + coinText(item.coins) : "", "d-coins" + (item.coins > 0 ? " plus" : "")));
