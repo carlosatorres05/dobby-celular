@@ -492,6 +492,13 @@ html.m-duo .m-title .m-dot{display:none}
 .d-hero:not(.lit) .d-flame{animation:m-sway 3.6s ease-in-out infinite;transform-origin:50% 90%}
 .d-mini{animation:m-sway 2.2s ease-in-out infinite;transform-origin:50% 90%}
 @media (prefers-reduced-motion:reduce){.d-hero:not(.lit) .d-flame,.d-mini{animation:none}}
+/* 0.1.97: lo importante en naranja; los avisos del sistema se tocan para quitarlos de la pantalla. */
+.m-bell.important .m-bell-count{background:#e8913a;color:#1a1206}
+.m-bell.important::after{content:"";position:absolute;inset:3px;border-radius:50%;box-shadow:0 0 0 2px #e8913a;pointer-events:none}
+.m-note.important{border-color:#e8913a}
+#m-restart,#m-code{cursor:pointer}
+.m-chat-snippet{font-style:italic;overflow-wrap:anywhere}
+.m-all-chats{margin:4px 8px 8px;align-self:flex-start}
 </style>
 <style>/* Las cuatro poses de Gemini comparten una sola lámina, de izquierda a derecha. */
 [data-pose]::before {
@@ -691,7 +698,7 @@ html.m-duo .m-title .m-dot{display:none}
     <button type="button" class="m-nav" data-tab="apply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg><span>Registrar CV</span></button>
     <button type="button" class="m-nav" data-tab="style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 22 9.7C22 5.9 17.5 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg><span>Estilo</span></button>
     <button type="button" class="m-nav" id="m-notes-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Notificaciones</span><span id="m-notes-count" class="m-fine"></span></button>
-    <p class="m-drawer-label">Recientes</p>
+    <p id="m-chats-label" class="m-drawer-label">Recientes</p>
     <input id="m-chats-search" class="m-chats-search" type="search" placeholder="Buscar en tus chats" autocomplete="off" aria-label="Buscar en tus chats">
     <div id="m-chats-list" class="m-chats"></div>
     <div class="m-drawer-foot">
@@ -1645,7 +1652,7 @@ html.m-duo .m-title .m-dot{display:none}
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
-<script>window.DOBBY_APP_VERSION = "0.1.96";</script>
+<script>window.DOBBY_APP_VERSION = "0.1.97";</script>
 <script>// DOBBY en el celular (0.1.63): Racha y monedas, Vacantes, Registrar CV y Estilo. Desde 0.1.64, un chat con DOBBY:
 // lo sencillo lo contesta Gemini gratis aquí mismo; lo pesado va como recado a tu PC, que contesta con tus planes.
 // Corre dentro de la app web de Google Apps Script (static/movil/Code.gs): lee lo que dejó la PC (datos/pc.json) y lo que
@@ -1887,9 +1894,11 @@ html.m-duo .m-title .m-dot{display:none}
   // Every chat: the topics of this phone and the PC's newest chats, a phone topic and its PC conversation as one.
   function chatList(pc, mine) {
     var entries = {}, order = [];
-    function entry(key) { if (!entries[key]) { entries[key] = {key: key, title: "", project: null, at: "", phone: !/^pc:/.test(key)}; order.push(key); } return entries[key]; }
+    function entry(key) { if (!entries[key]) { entries[key] = {key: key, title: "", project: null, at: "", phone: !/^pc:/.test(key), words: []}; order.push(key); } return entries[key]; }
+    var answers = (pc && pc.answers) || {};
     union([mine.messages || []], "id").sort(byTime).forEach(function (message) {
       var item = entry(message.thread);
+      item.words.push(String(message.text || ""), String((answers[message.id] || {}).text || ""));  // 0.1.97: what was said, to search it.
       if (!item.title) item.title = /^pc:/.test(message.thread) ? "Chat de tu PC" : String(message.text);
       if (String(message.at) > item.at) item.at = String(message.at);
     });
@@ -1897,6 +1906,7 @@ html.m-duo .m-title .m-dot{display:none}
       var item = entry(chat.thread || "pc:" + chat.id);
       if (!chat.thread || !item.title) item.title = String(chat.title || "Chat").replace(/^📱\s*/, "");
       item.project = chat.project || null;
+      (chat.messages || []).forEach(function (message) { item.words.push(String(message.text || "")); });
       if (String(chat.updated_at || "") > item.at) item.at = String(chat.updated_at);
     });
     return order.map(function (key) { var item = entries[key]; item.title = item.title.replace(/\s+/g, " ").slice(0, 90); return item; })
@@ -2233,8 +2243,10 @@ html.m-duo .m-title .m-dot{display:none}
     $("m-shop").hidden = !shop;
     $("m-game-progress").hidden = shop;
     var current = game ? "game" : app.tab === "jobs" ? "jobs" : app.tab === "chat" ? (app.mode === "elfo" ? "elfo" : "chat") : "";
-    var notes = notifications();
-    $("m-bell").hidden = !notes.length || game; $("m-bell-count").textContent = notes.length > 9 ? "9+" : String(notes.length);
+    var notes = notifications(), important = notes.some(function (note) { return note.important; });
+    // Something important (restart DOBBY, old Google code): the bell turns orange and shows even on the Racha.
+    $("m-bell").hidden = !notes.length || (game && !important); $("m-bell-count").textContent = notes.length > 9 ? "9+" : String(notes.length);
+    $("m-bell").classList.toggle("important", important);
     $("m-bell").setAttribute("aria-label", "Notificaciones: " + notes.length);
     document.querySelectorAll("[data-dock]").forEach(function (item) {
       if (item.getAttribute("data-dock") === current) item.setAttribute("aria-current", "page");
@@ -2250,7 +2262,7 @@ html.m-duo .m-title .m-dot{display:none}
     if (!app.mine || app.tab !== "chat") return;
     var state = online(), key = app.thread, onPc = /^pc:/.test(key);
     var code = $("m-code");
-    code.hidden = !(app.code && app.code < neededCode());
+    code.hidden = !(app.code && app.code < neededCode()) || !onScreenOnce("sys:code:" + neededCode());
     code.textContent = inGoogle() ? "Actualiza el código de Google para usar Gemini: en tu PC, DOBBY → Ajustes → Celular → Copiar el código, pégalo en tu proyecto de script.google.com y Implementar → Gestionar implementaciones → Editar → Nueva versión."
       : "Tu código de Google es viejo: en tu PC, DOBBY → Ajustes → Celular → Tu propia app, y sigue los pasos para la versión " + CODE_VERSION + ".";
     var items = conversationView(app.pc, app.mine, key, app.thinking), list = $("m-chat-list"), nodes = [];
@@ -2302,8 +2314,16 @@ html.m-duo .m-title .m-dot{display:none}
   function renderChatList() {
     var box = $("m-chats-list"), now = Date.now(), nodes = [];
     var all = chatList(app.pc, app.mine), query = $("m-chats-search").value.trim().toLowerCase();
-    // 0.1.96: los 4 más recientes; los demás, buscándolos.
-    var entries = query ? all.filter(function (entry) { return (String(entry.title || "") + " " + String(entry.project || "")).toLowerCase().indexOf(query) >= 0; }) : all.slice(0, 4);
+    // 0.1.96: los 4 más recientes; los demás, buscándolos o con «Ver todos tus chats» (0.1.97). La búsqueda también lee lo que se dijo.
+    function said(entry) {
+      var hit = (entry.words || []).filter(function (text) { return text.toLowerCase().indexOf(query) >= 0; })[0];
+      if (!hit) return null;
+      var at = hit.toLowerCase().indexOf(query);
+      return (at > 30 ? "…" : "") + hit.slice(Math.max(0, at - 30), at + query.length + 50).replace(/\s+/g, " ") + "…";
+    }
+    var entries = query ? all.filter(function (entry) { return (String(entry.title || "") + " " + String(entry.project || "")).toLowerCase().indexOf(query) >= 0 || said(entry); })
+      : app.allChats ? all : all.slice(0, 4);
+    $("m-chats-label").textContent = app.allChats && !query ? "Todos tus chats · " + all.length : "Recientes";
     var count = notifications().length;
     $("m-notes-count").textContent = count ? " · " + count : "";
     if (!app.pc || !Array.isArray(app.pc.chats)) nodes.push(el("p", "Los chats de tu PC aparecen aquí cuando tu PC tenga DOBBY 0.1.65 o más nuevo prendido (o si en Ajustes → Celular están apagados).", "m-fine m-drawer-label"));
@@ -2312,10 +2332,13 @@ html.m-duo .m-title .m-dot{display:none}
       var item = button("", function () { open(entry.key); }, "m-chat-item");
       item.appendChild(el("strong", entry.title || "Chat"));
       item.appendChild(el("span", (entry.phone ? "📱 Celular" : "💻 PC") + (entry.project ? " · " + entry.project : "") + (entry.at ? " · " + ago(entry.at, now) : ""), "m-fine"));
+      var snippet = query && (String(entry.title || "").toLowerCase().indexOf(query) < 0) && said(entry);
+      if (snippet) item.appendChild(el("span", "«" + snippet + "»", "m-fine m-chat-snippet"));
       if (app.tab === "chat" && entry.key === app.thread) item.setAttribute("aria-current", "true");
       nodes.push(item);
     });
-    if (!query && all.length > 4) nodes.push(el("p", "Busca arriba para ver tus otros " + (all.length - 4) + " chats.", "m-fine m-drawer-label"));
+    if (!query && all.length > 4)
+      nodes.push(button(app.allChats ? "Ver solo los recientes" : "Ver todos tus chats (" + all.length + ")", function () { app.allChats = !app.allChats; renderChatList(); }, "m-link m-all-chats"));
     if (query && !entries.length) nodes.push(el("p", "Ningún chat dice «" + query + "».", "m-fine m-drawer-label"));
     box.replaceChildren.apply(box, nodes);
   }
@@ -2358,9 +2381,34 @@ html.m-duo .m-title .m-dot{display:none}
     keys.forEach(function (key) { kept[key] = gone[key]; });
     try { root.localStorage.setItem(SEEN_NOTES, JSON.stringify(kept)); } catch (error) { /* It shows again next time. */ }
   }
+  var ON_SCREEN = "dobby.avisos.en-pantalla";
+  function onScreenOnce(id) {  // True during the first 12 s this notice is ever shown on this phone.
+    var shown = {};
+    try { shown = parse(root.localStorage.getItem(ON_SCREEN)) || {}; } catch (error) { shown = {}; }
+    if (!shown[id]) {
+      shown[id] = Date.now();
+      try { root.localStorage.setItem(ON_SCREEN, JSON.stringify(shown)); } catch (error) { /* Then it may show once more. */ }
+      setTimeout(render, 12500);
+    }
+    return Date.now() - shown[id] < 12000;
+  }
+  function hideOnScreen(id) {
+    var shown = {};
+    try { shown = parse(root.localStorage.getItem(ON_SCREEN)) || {}; } catch (error) { shown = {}; }
+    shown[id] = 1;
+    try { root.localStorage.setItem(ON_SCREEN, JSON.stringify(shown)); } catch (error) { /* Hidden for now anyway. */ }
+  }
+  function restartId() { return "sys:restart:" + ((app.alive && app.alive.restart) || (app.pc && app.pc.restart) || ""); }
+  function systemNotes() {
+    var notes = [], restart = restartNotice(app.pc, app.alive);
+    if (restart) notes.push({id: restartId(), icon: "⚠️", important: true, title: "Reinicia DOBBY en tu PC", text: restart, at: (app.alive && app.alive.at) || null, go: function () {}});
+    if (app.code && app.code < neededCode())
+      notes.push({id: "sys:code:" + neededCode(), icon: "⚠️", important: true, title: "Actualiza el código de Google", text: $("m-code").textContent || "Tu código de Google es viejo: en tu PC, Ajustes → Celular → Tu propia app.", go: function () {}});
+    return notes;
+  }
   function notifications() {
     if (!app.mine) return [];
-    var gone = dismissed(), notes = [], answers = (app.pc && app.pc.answers) || {}, questions = (app.pc && app.pc.elf_questions) || {};
+    var gone = dismissed(), notes = systemNotes(), answers = (app.pc && app.pc.answers) || {}, questions = (app.pc && app.pc.elf_questions) || {};
     (app.mine.messages || []).forEach(function (message) {
       if (message.route !== "pc") return;
       if (questions[message.id] && !elfQuestion(message.id).answered)
@@ -2378,13 +2426,15 @@ html.m-duo .m-title .m-dot{display:none}
       notes.push({id: "job:" + request.id, icon: answer.error ? "⚠️" : request.kind === "rate" ? "✨" : "📄", text: text, at: answer.at || request.at, request: request,
         title: request.kind === "rate" ? "Plaza calificada" : request.kind === "cv" ? "CV listo" : "CV agregado", go: function () { navigate("jobs"); }});
     });
-    return notes.filter(function (note) { return !gone[note.id]; }).sort(function (a, b) { return String(b.at) < String(a.at) ? -1 : 1; });
+    return notes.filter(function (note) { return !gone[note.id]; }).sort(function (a, b) {
+      return (b.important ? 1 : 0) - (a.important ? 1 : 0) || (String(b.at) < String(a.at) ? -1 : 1);  // Important first.
+    });
   }
   function renderNotes() {
     var list = $("m-notes-list"), notes = notifications();
     if (!notes.length) { list.replaceChildren(el("p", "No tienes notificaciones.", "m-fine")); return; }
     list.replaceChildren.apply(list, notes.map(function (note) {
-      var row = el("div", null, "m-note"), body = button("", function () { $("m-notes").hidden = true; note.go(); }, "m-note-body");
+      var row = el("div", null, "m-note" + (note.important ? " important" : "")), body = button("", function () { $("m-notes").hidden = true; note.go(); }, "m-note-body");
       body.appendChild(el("span", note.icon, "m-note-icon"));
       var words = el("span", null, "m-note-words"); words.appendChild(el("strong", note.title)); words.appendChild(el("span", note.text, "m-fine"));
       if (note.at) words.appendChild(el("span", ago(note.at, Date.now()), "m-fine"));
@@ -3094,8 +3144,9 @@ html.m-duo .m-title .m-dot{display:none}
     var line = app.pc ? "Tu PC mandó datos " + ago(app.pc.exported_at, now) + "." : "Todavía no hay datos de tu PC.";
     if (pending) line += " " + pending + (pending === 1 ? " cambio espera" : " cambios esperan") + " a que la PC esté prendida.";
     $("m-sync").textContent = line;
+    // 0.1.97: system notices live in 🔔; on the screen only the first time (12 s, or until you tap them).
     var restart = restartNotice(app.pc, app.alive);
-    $("m-restart").hidden = !restart; $("m-restart").textContent = restart;
+    $("m-restart").hidden = !restart || !onScreenOnce(restartId()); $("m-restart").textContent = restart;
     var pcVersion = app.pc && app.pc.version;
     $("m-foot").textContent = "DOBBY " + (root.DOBBY_APP_VERSION || "") + (pcVersion && pcVersion !== root.DOBBY_APP_VERSION
       ? " · tu PC tiene la " + pcVersion + ": esta app se pone al día cuando la PC la suba a tu Drive." : " · la misma versión que tu PC.");
@@ -3140,6 +3191,8 @@ html.m-duo .m-title .m-dot{display:none}
     $("m-notes-close").addEventListener("click", function () { $("m-notes").hidden = true; });
     $("m-notes-clear").addEventListener("click", function () { notifications().forEach(function (note) { dismiss(note.id); }); renderNotes(); render(); });
     $("m-chats-search").addEventListener("input", renderChatList);
+    $("m-restart").addEventListener("click", function () { hideOnScreen(restartId()); $("m-restart").hidden = true; });
+    $("m-code").addEventListener("click", function () { hideOnScreen("sys:code:" + neededCode()); $("m-code").hidden = true; });
     document.querySelector("[data-close]").addEventListener("click", closeDrawer);
     $("m-title-box").addEventListener("click", function () { toast(pcLine(online())); });
     $("m-refresh").addEventListener("click", function () { closeDrawer(); load(); });
