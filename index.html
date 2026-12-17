@@ -536,6 +536,43 @@ html.m-duo .m-title .m-dot{display:none}
 .m-job-legend{margin:0}
 .m-chip.m-linkedin{border-color:#0a66c2;color:var(--ink)}.m-chip.m-linkedin.no{border-color:var(--line);color:var(--muted)}
 .m-talk{align-self:flex-start;font-size:13px}.m-muse{font-style:italic}
+/* 0.1.111: LinkedIn en el celular, a una mano. */
+#m-linkedin{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
+#m-linkedin button{min-height:44px}
+#m-linkedin label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+#m-linkedin select,#m-linkedin input,#m-linkedin textarea{font-size:16px;width:100%;box-sizing:border-box}
+.m-li-post.pending{border-style:dashed}
+.m-li-sync{font-size:12px;color:var(--muted)}
+.m-li-topics,.m-li-done{border:1px solid var(--line);border-radius:12px;padding:0 11px}
+.m-li-topics summary,.m-li-done summary{padding:12px 0;font-weight:600;cursor:pointer}
+.m-li-topic{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.m-li-delete{flex:0 0 52px!important}
+.m-li-conflict{display:flex;flex-direction:column;gap:6px;border:1px solid #e8913a;border-radius:10px;padding:9px 10px}
+.m-li-version{margin:0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:9.5em;overflow:auto;background:var(--soft);border-radius:8px;padding:6px 8px}
+.m-li-bar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 0}
+.m-li-switch{display:flex;gap:6px}.m-li-switch button{flex:1 1 0}.m-li-switch button.active{border-color:var(--accent);color:var(--accent);font-weight:600}
+.m-li-area{min-height:40vh;resize:vertical;line-height:1.45}
+.m-li-count{align-self:flex-end}.m-li-count.over{color:#e8913a}
+.m-li-newtopic{display:flex;flex-direction:column;gap:8px;border-left:3px solid var(--accent);padding-left:10px}
+.m-li-media-box{display:flex;flex-direction:column;gap:8px}
+.m-li-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.m-li-media{position:relative;margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);min-height:96px;display:flex;flex-direction:column}
+.m-li-media img,.m-li-media video{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.m-li-media-icon{font-size:34px;text-align:center;padding:22px 0}
+.m-li-media figcaption{font-size:11px;padding:4px 6px;color:var(--muted);overflow-wrap:anywhere}
+.m-li-media-x{position:absolute;top:4px;right:4px;min-height:36px!important;width:36px;border-radius:99px;padding:0;background:var(--bg);opacity:.92}
+.m-li-add{align-self:stretch}
+.m-li-sticky{position:sticky;bottom:var(--dock-height,59px);z-index:5;display:flex;gap:8px;margin:0 -16px;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line)}
+.m-li-sticky button{flex:1 1 0}.m-li-sticky .m-primary{flex:2 1 0}
+.m-li-fab{flex:1 1 auto;border-radius:12px;font-size:16px}
+.m-li-door{width:100%;text-align:left;padding:12px;font-weight:600;min-height:48px}
+.m-li-preview{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+.m-li-preview-head{display:flex;gap:10px;align-items:center}.m-li-preview-head div{display:flex;flex-direction:column}
+.m-li-avatar{width:40px;height:40px;border-radius:99px;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.m-li-preview-text{margin:0;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.m-li-more{align-self:flex-start;border:0;background:none;color:var(--muted);padding:0;min-height:32px!important}
+.m-li-preview-media{display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}.m-li-preview-media.n1{grid-template-columns:1fr}
+.m-li-preview-media .m-li-media{border-radius:6px}.m-li-preview-media.n1 .m-li-media img,.m-li-preview-media.n1 .m-li-media video{aspect-ratio:auto;max-height:60vh;object-fit:contain}
 </style>
 <style>/* Las cuatro poses de Gemini comparten una sola lámina, de izquierda a derecha. */
 [data-pose]::before {
@@ -724,6 +761,7 @@ html.m-duo .m-title .m-dot{display:none}
     <!-- Tu semana (0.1.105): el resumen de Claude, ChatGPT y Muse; la PC lo guarda en tus memorias. -->
     <section id="m-week" class="m-section m-page" hidden></section>
     <section id="m-study" class="m-section m-page" hidden></section>
+    <section id="m-linkedin" class="m-section m-page" hidden></section>
     <nav class="m-dock" id="m-dock" aria-label="Navegación principal">
       <button type="button" data-dock="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg><span>Inicio</span></button>
       <button type="button" data-dock="game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3c0 5 6 6 6 12a7 7 0 0 1-14 0c0-3 2-5 4-7 0 3 1 4 2 4 1-3 0-5 2-9Z"/></svg><span>Racha</span></button>
@@ -743,6 +781,7 @@ html.m-duo .m-title .m-dot{display:none}
     <button type="button" class="m-nav" data-tab="apply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg><span>Registrar CV</span></button>
     <button type="button" class="m-nav" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Tu semana</span></button>
     <button type="button" class="m-nav" data-tab="study"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg><span>Repaso</span></button>
+    <button type="button" class="m-nav" data-tab="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg><span>LinkedIn</span></button>
     <button type="button" class="m-nav" data-tab="style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 22 9.7C22 5.9 17.5 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg><span>Estilo</span></button>
     <button type="button" class="m-nav" id="m-notes-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Notificaciones</span><span id="m-notes-count" class="m-fine"></span></button>
     <p id="m-chats-label" class="m-drawer-label">Recientes</p>
@@ -1750,7 +1789,7 @@ html.m-duo .m-title .m-dot{display:none}
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
-<script>window.DOBBY_APP_VERSION = "0.1.110";</script>
+<script>window.DOBBY_APP_VERSION = "0.1.111";</script>
 <script>// DOBBY en el celular (0.1.63): Racha y monedas, Vacantes, Registrar CV y Estilo. Desde 0.1.64, un chat con DOBBY:
 // lo sencillo lo contesta Gemini gratis aquí mismo; lo pesado va como recado a tu PC, que contesta con tus planes.
 // Corre dentro de la app web de Google Apps Script (static/movil/Code.gs): lee lo que dejó la PC (datos/pc.json) y lo que
@@ -1774,7 +1813,7 @@ html.m-duo .m-title .m-dot{display:none}
   // Piezas sin pantalla (tests/test_frontend.cjs las prueba con Node).
   function emptyMine(device) {
     return {format: "dobby-celular-1", device: device, events: [], vacancy_changes: [], applications: [], job_requests: [], elf_answers: [], restart_requests: [], rewards: [], rules: [], tasks: [],
-      sections: [], messages: [], study_cards: [], region: null, appearance: null, started_week: null, saved_at: null};
+      sections: [], messages: [], study_cards: [], li_drafts: [], region: null, appearance: null, started_week: null, saved_at: null};
   }
   function newest(a, b) { return String((b && b.updated_at) || "") >= String((a && a.updated_at) || "") ? b : a; }
   function union(lists, key) {
@@ -2142,6 +2181,7 @@ html.m-duo .m-title .m-dot{display:none}
     conversationView: conversationView, chatList: chatList, geminiRequest: geminiRequest, readGemini: readGemini, blocks: blocks,
     pcOnline: pcOnline, restartNotice: restartNotice, greeting: greeting, GEMINI_MODELS: GEMINI_MODELS, CODE_VERSION: CODE_VERSION,
     connectFrom: connectFrom, request: request, newTask: newTask, newSection: newSection,
+    liVideoProblem: liVideoProblem, liPosts: liPosts,
     studyCard: studyCard, studyDue: studyDue, studyAnswer: studyAnswer, studyDecks: studyDecks, studyFromGemini: studyFromGemini, studyPrompt: studyPrompt};
   root.DobbyMovil = pure;
   if (typeof module !== "undefined" && module.exports) { module.exports = pure; return; }
@@ -2274,6 +2314,7 @@ html.m-duo .m-title .m-dot{display:none}
       app.mine.elf_answers = union([app.mine.elf_answers, local.elf_answers], "id");
       app.mine.restart_requests = union([app.mine.restart_requests, local.restart_requests], "id");
       app.mine.study_cards = union([app.mine.study_cards, local.study_cards], "id");
+      app.mine.li_drafts = union([app.mine.li_drafts, local.li_drafts], "id");
     }
     if (!app.thread) app.thread = app.mine.thread || J.newId();
     root.DobbyRegion.adopt(newest(app.pc && app.pc.region, app.mine.region));
@@ -2320,6 +2361,7 @@ html.m-duo .m-title .m-dot{display:none}
   }
   function retryPending() {
     if (!app.mine || app.saving || offlineNow()) return;
+    liUpload();  // 0.1.111: photos and videos waiting for signal.
     if (app.fromCopy) { load(); return; }
     if (app.saveFailed || stored()) save();
   }
@@ -2400,7 +2442,7 @@ html.m-duo .m-title .m-dot{display:none}
   }
   function localHour() { return Number(root.DobbyRegion.parts(new Date()).hour); }
   var MODE_NAMES = {auto: "Auto", gemini: "Gemini gratis", pc: "Mi PC", elfo: "Elfo libre"};
-  var TAB_NAMES = {game: "Racha y monedas", jobs: "Vacantes", apply: "Registrar CV", style: "Estilo"};
+  var TAB_NAMES = {game: "Racha y monedas", jobs: "Vacantes", apply: "Registrar CV", style: "Estilo", linkedin: "LinkedIn"};
   function renderTop() {
     var state = online(), title = TAB_NAMES[app.tab];
     if (!title) {
@@ -2619,7 +2661,7 @@ html.m-duo .m-title .m-dot{display:none}
         : request.kind === "cv" ? (answer.action === "reused" ? "Te sirve tu CV «" : "CV nuevo: «") + ((answer.cv || {}).title || "") + "»" : "Agregado a Tus CV: «" + ((answer.cv || {}).title || "") + "»";
       notes.push({id: "job:" + request.id, icon: answer.error ? "⚠️" : week ? "🗓" : linkedin ? "💼" : request.kind === "rate" ? "✨" : "📄", text: text, at: answer.at || request.at, request: request,
         title: week ? "Tu semana · " + (request.app || "") : linkedin ? liLabel(request) : request.kind === "rate" ? "Plaza calificada" : request.kind === "cv" ? "CV listo" : "CV agregado",
-        go: function () { if (linkedin) app.liTool = true; navigate(week ? "week" : "jobs"); }});
+        go: function () { if (linkedin) { app.tab = "linkedin"; app.liView = "list"; closeDrawer(); render(); return; } navigate(week ? "week" : "jobs"); }});
     });
     return notes.filter(function (note) { return !gone[note.id]; }).sort(function (a, b) {
       return (b.important ? 1 : 0) - (a.important ? 1 : 0) || (String(b.at) < String(a.at) ? -1 : 1);  // Important first.
@@ -3077,7 +3119,8 @@ html.m-duo .m-title .m-dot{display:none}
   // Empleo (0.1.92): stars and «¿te conviene?» as on the PC, «¿Me conviene esta plaza?», «CV para esta plaza» and Tus CV.
   // What needs an AI is a request in celular.json (job_requests); the PC answers it and its answer comes in pc.json.
   var VERDICTS = {si: "Sí te conviene", tal_vez: "Tal vez", no: "No te conviene"};
-  var LI_ACTIONS = {li_post: "Escribir un post", li_save: "Guardar texto", li_publish: "Publicar", li_schedule: "Programar", li_cancel: "Cancelar programación"};
+  var LI_ACTIONS = {li_post: "Escribir un post", li_save: "Guardar texto", li_publish: "Publicar", li_schedule: "Programar", li_cancel: "Cancelar programación",
+    li_done: "Ya lo publiqué"};
   function liLabel(request) {
     return (LI_ACTIONS[request.kind] || "LinkedIn") + " · «" + String(request.title || "").replace(/^Post de LinkedIn · /, "").slice(0, 40) + "»";
   }
@@ -3209,11 +3252,23 @@ html.m-duo .m-title .m-dot{display:none}
     tool.appendChild(body);
     return tool;
   }
-  // LinkedIn (0.1.104): your posts from the PC — drafts, scheduled and published — and what you can ask your PC to do with them.
-  // Publishing and scheduling always ask «¿Seguro?» here first, and the PC checks that the text is still the one you saw.
+  // LinkedIn en el celular (0.1.111): crear y editar posts, temas, fotos y videos, vista previa, publicar, programar
+  // y «Ya lo publiqué», todo desde aquí. Tus borradores viven en este celular (también sin señal) y viajan a tu PC en
+  // celular.json; la PC los aplica sin pisar lo que cambiaste allá (si los dos cambiaron, aquí eliges). Las fotos y videos
+  // suben a tu Drive en pedazos (código de Google versión 6) y la PC los agrega al post. Publicar, programar y marcar
+  // como hecho siempre piden «¿Seguro?». El token de LinkedIn nunca sale de tu PC.
   var LI_STATUS = {draft: "Borrador", scheduled: "Programado", busy: "Publicándose", published: "Publicado"};
+  var LI_PART = 4 * 1024 * 1024, LI_VIDEO_MAX = 200 * 1024 * 1024, LI_VIDEO_MIN = 75 * 1024, LI_PHOTO_MAX = 8 * 1024 * 1024;
+  var MEDIA_DB = "dobby-medios", liBlobs = {}, liUrls = {}, liThumbs = {}, liUploading = false;
+  function liData() { return (app.pc && app.pc.linkedin) || {posts: [], topics: [], done_topics: []}; }
+  function liPhone() { return liData().phone || {applied: {}, conflicts: {}, errors: {}, media: {}}; }
+  function liLocal(id) { return (app.mine.li_drafts || []).filter(function (entry) { return entry.id === id; })[0]; }
+  function liPending(entry) { var applied = (liPhone().applied || {})[entry.id]; return !applied || String(applied) < String(entry.updated_at); }
   function liAsked(draft) {
     return jobAsked().filter(function (request) { return /^li_/.test(request.kind) && request.draft === draft && !jobAnswers()[request.id]; })[0];
+  }
+  function liTopicAsked(project) {
+    return jobAsked().filter(function (request) { return request.kind === "li_done" && request.project === project && !request.draft && !jobAnswers()[request.id]; })[0];
   }
   function liWhen(stamp) {
     return new Date(stamp).toLocaleString("es-MX", {timeZone: root.DobbyRegion.zone(), weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
@@ -3223,111 +3278,519 @@ html.m-duo .m-title .m-dot{display:none}
     if (root.navigator.clipboard && root.navigator.clipboard.writeText) root.navigator.clipboard.writeText(text).then(done).catch(function () { toast("No se pudo copiar."); });
     else toast("Tu navegador no deja copiar desde aquí.");
   }
-  function liPost(post, linkedin) {
-    var box = el("article", null, "m-li-post " + post.status), head = el("div", null, "m-li-head");
-    head.appendChild(el("strong", String(post.title || "Post").replace(/^Post de LinkedIn · /, "")));
-    head.appendChild(el("span", LI_STATUS[post.status] || post.status, "m-li-chip " + post.status));
+  function liMb(size) { return (size / 1048576).toFixed(size >= 10485760 ? 0 : 1) + " MB"; }
+  function liTopicTitle(id) {
+    var all = (liData().topics || []).concat(liData().done_topics || []);
+    var found = all.filter(function (item) { return item.id === id; })[0];
+    return found ? found.title : "";
+  }
+  // Pure rules (tested): what a video needs, and the posts as you see them (yours on top of the PC's).
+  function liVideoProblem(size, seconds, type) {
+    if (["video/mp4", "video/quicktime"].indexOf(type) < 0) return "Ese video no es MP4 ni MOV. Grábalo con la cámara del celular o conviértelo a MP4.";
+    if (size > LI_VIDEO_MAX) return "El video pesa " + liMb(size) + " y DOBBY puede subir videos de hasta 200 MB. Recórtalo o bájale la calidad, o súbelo tú desde la app de LinkedIn y luego pulsa «Ya lo publiqué».";
+    if (size < LI_VIDEO_MIN) return "El video es demasiado pequeño para LinkedIn (menos de 75 KB).";
+    if (typeof seconds === "number" && seconds < 3) return "El video dura menos de 3 segundos; LinkedIn pide al menos 3.";
+    if (typeof seconds === "number" && seconds > 900) return "El video dura más de 15 minutos, el máximo de LinkedIn. Recórtalo antes de agregarlo.";
+    return null;
+  }
+  function liPosts(pc, mine) {
+    var linkedin = (pc && pc.linkedin) || {posts: []}, phone = linkedin.phone || {applied: {}, conflicts: {}, errors: {}, media: {}};
+    var local = {}, seen = {}, result = [];
+    (mine.li_drafts || []).forEach(function (entry) { local[entry.id] = entry; });
+    (linkedin.posts || []).forEach(function (post) {
+      var entry = local[post.id], pending = entry && (!(phone.applied || {})[entry.id] || String(phone.applied[entry.id]) < String(entry.updated_at));
+      seen[post.id] = true;
+      if (entry && entry.deleted && pending) return;
+      result.push(Object.assign({}, post, {
+        text: pending && entry.text !== undefined ? entry.text : post.text, pending: Boolean(pending), local: entry || null,
+        project: pending && entry ? entry.project : post.project, conflict: (phone.conflicts || {})[post.id] || null, error: (phone.errors || {})[post.id] || null}));
+    });
+    (mine.li_drafts || []).forEach(function (entry) {
+      if (seen[entry.id] || entry.deleted) return;
+      result.unshift({id: entry.id, title: entry.title || "Post de LinkedIn", text: entry.text || "", status: "draft", phoneOnly: true, pending: true,
+        local: entry, project: entry.project, media: [], media_ids: [], photos: 0, warnings: [], conflict: null, error: (phone.errors || {})[entry.id] || null});
+    });
+    return result;
+  }
+  // The phone's own photos and videos (kept in this phone until your PC has them).
+  function mediaDb() {
+    return new Promise(function (resolve, reject) {
+      if (!root.indexedDB) { reject(new Error("sin almacenamiento")); return; }
+      var opening = root.indexedDB.open(MEDIA_DB, 1);
+      opening.onupgradeneeded = function () { opening.result.createObjectStore("archivos", {keyPath: "id"}); };
+      opening.onsuccess = function () { resolve(opening.result); };
+      opening.onerror = function () { reject(opening.error || new Error("sin almacenamiento")); };
+    });
+  }
+  function mediaDo(mode, work) {
+    return mediaDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var store = db.transaction("archivos", mode).objectStore("archivos"), asked = work(store);
+        asked.onsuccess = function () { resolve(asked.result); };
+        asked.onerror = function () { reject(asked.error); };
+      });
+    });
+  }
+  function mediaKeep(id, blob) { liBlobs[id] = blob; return mediaDo("readwrite", function (store) { return store.put({id: id, blob: blob}); }).catch(function () { return null; }); }
+  function mediaBlob(id) {
+    if (liBlobs[id]) return Promise.resolve(liBlobs[id]);
+    return mediaDo("readonly", function (store) { return store.get(id); }).then(function (found) {
+      if (found && found.blob) liBlobs[id] = found.blob;
+      return liBlobs[id] || null;
+    }).catch(function () { return null; });
+  }
+  function mediaDrop(id) {
+    delete liBlobs[id];
+    if (liUrls[id] && root.URL && root.URL.revokeObjectURL) root.URL.revokeObjectURL(liUrls[id]);
+    delete liUrls[id];
+    return mediaDo("readwrite", function (store) { return store.delete(id); }).catch(function () { return null; });
+  }
+  function readBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new root.FileReader();
+      reader.onload = function () { resolve(String(reader.result).replace(/^data:[^,]*,/, "")); };
+      reader.onerror = function () { reject(reader.error || new Error("No pude leer el archivo.")); };
+      reader.readAsDataURL(blob);
+    });
+  }
+  function photoJpeg(file) {
+    // A photo goes as JPEG of up to 2048 px: it travels faster and loses its location data. If the phone cannot draw it, it goes as it is.
+    return new Promise(function (resolve) {
+      if (!root.URL || !root.URL.createObjectURL || !root.document.createElement("canvas").getContext) { resolve(file); return; }
+      var url = root.URL.createObjectURL(file), image = new root.Image();
+      image.onload = function () {
+        try {
+          var scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight)), canvas = root.document.createElement("canvas");
+          canvas.width = Math.round(image.naturalWidth * scale); canvas.height = Math.round(image.naturalHeight * scale);
+          canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(function (blob) { root.URL.revokeObjectURL(url); resolve(blob || file); }, "image/jpeg", 0.85);
+        } catch (error) { root.URL.revokeObjectURL(url); resolve(file); }
+      };
+      image.onerror = function () { root.URL.revokeObjectURL(url); resolve(file); };
+      image.src = url;
+    });
+  }
+  function videoSeconds(file) {
+    return new Promise(function (resolve) {
+      if (!root.URL || !root.URL.createObjectURL) { resolve(null); return; }
+      var url = root.URL.createObjectURL(file), video = root.document.createElement("video"), done = false;
+      var finish = function (value) { if (done) return; done = true; root.URL.revokeObjectURL(url); resolve(value); };
+      video.preload = "metadata";
+      video.onloadedmetadata = function () { finish(isFinite(video.duration) ? video.duration : null); };
+      video.onerror = function () { finish(null); };
+      setTimeout(function () { finish(null); }, 8000);
+      video.src = url;
+    });
+  }
+  function videoType(file) {
+    if (file.type === "video/mp4" || file.type === "video/quicktime") return file.type;
+    return /\.mov$/i.test(file.name || "") ? "video/quicktime" : /\.(mp4|m4v)$/i.test(file.name || "") ? "video/mp4" : file.type || "";
+  }
+  function liAttach(files) {
+    // Into the post being edited. Photos: up to 4 (JPEG/PNG, 8 MB). Or one video (MP4/MOV, up to 200 MB, 3 s–15 min). Not both.
+    var editor = app.liEditor, list = Array.prototype.slice.call(files || []);
+    if (!editor || !list.length) return Promise.resolve();
+    var chain = Promise.resolve();
+    list.forEach(function (file) {
+      chain = chain.then(function () {
+        var media = editor.media.filter(function (item) { return !item.deleted; });
+        var isVideo = /^video\//.test(file.type) || /\.(mov|mp4|m4v)$/i.test(file.name || "");
+        if (isVideo) {
+          if (media.length) { toast("Un post lleva fotos o un video, no las dos cosas. Quita lo que tiene para poner un video."); return; }
+          var type = videoType(file);
+          return videoSeconds(file).then(function (seconds) {
+            var problem = liVideoProblem(file.size, seconds, type);
+            if (problem) { toast(problem); editor.note = problem; renderLinkedIn(); return; }
+            var id = J.newId();
+            editor.media.push({id: id, kind: "video", name: String(file.name || "video").slice(0, 100), type: type, size: file.size,
+              parts: Math.max(1, Math.ceil(file.size / LI_PART)), seconds: seconds});
+            editor.note = file.size > 50 * 1048576 ? "Es un video grande (" + liMb(file.size) + "): subirlo a tu Drive y luego a LinkedIn puede tardar unos minutos." : "";
+            return mediaKeep(id, file);
+          });
+        }
+        if (media.some(function (item) { return item.kind === "video"; })) { toast("Un post lleva fotos o un video, no las dos cosas. Quita el video para poner fotos."); return; }
+        if (media.length >= 4) { toast("Un post lleva hasta 4 fotos."); return; }
+        if (!/^image\//.test(file.type)) { toast("Elige fotos o un video de tu galería."); return; }
+        return photoJpeg(file).then(function (blob) {
+          if (blob.size > LI_PHOTO_MAX) { toast("Esa foto pesa más de 8 MB aun reducida. Prueba con otra."); return; }
+          var type = blob.type === "image/png" ? "image/png" : "image/jpeg", id = J.newId();
+          editor.media.push({id: id, kind: "photo", name: String(file.name || "foto").replace(/\.[^.]+$/, "").slice(0, 90) + (type === "image/png" ? ".png" : ".jpg"),
+            type: type, size: blob.size, parts: Math.max(1, Math.ceil(blob.size / LI_PART))});
+          return mediaKeep(id, blob);
+        });
+      });
+    });
+    return chain.then(function () { renderLinkedIn(); });
+  }
+  function liUpload() {
+    // Sends, piece by piece, what your PC does not have yet. A piece sent twice is not repeated in Drive (Code.gs).
+    if (liUploading || !app.mine || offlineNow() || (app.code && app.code < 6)) return;
+    var states = liPhone().media || {}, todo = [];
+    (app.mine.li_drafts || []).forEach(function (entry) {
+      if (entry.deleted) return;
+      (entry.media || []).forEach(function (item) { if (!item.deleted && !states[item.id] && !(app.liSent || {})[item.id]) todo.push(item); });
+    });
+    if (!todo.length) return;
+    liUploading = true; app.liSent = app.liSent || {}; app.liProgress = app.liProgress || {};
+    var chain = Promise.resolve();
+    todo.forEach(function (item) {
+      chain = chain.then(function () { return mediaBlob(item.id); }).then(function (blob) {
+        if (!blob) { app.liProgress[item.id] = "missing"; return; }
+        var parts = item.parts, sending = Promise.resolve();
+        for (var index = 0; index < parts; index++) {
+          (function (part) {
+            sending = sending.then(function () {
+              app.liProgress[item.id] = part + "/" + parts; renderLinkedIn();
+              return readBase64(blob.slice(part * LI_PART, Math.min(blob.size, (part + 1) * LI_PART))).then(function (data) { return call("subirPedazo", item.id, part, parts, data); });
+            });
+          })(index);
+        }
+        return sending.then(function () { app.liSent[item.id] = true; app.liProgress[item.id] = "done"; });
+      });
+    });
+    chain.catch(function () { toast("Se cortó la subida de una foto o video. Sigo cuando haya señal."); })
+      .then(function () { liUploading = false; renderLinkedIn(); });
+  }
+  function liCleanMedia() {
+    // Once your PC has a photo or video, this phone no longer needs its copy.
+    var states = liPhone().media || {};
+    Object.keys(states).forEach(function (id) { if (states[id].state === "ready" || states[id].state === "removed") mediaDrop(id); });
+  }
+  function mediaUrl(item) {
+    if (liUrls[item.id]) return liUrls[item.id];
+    if (liBlobs[item.id] && root.URL && root.URL.createObjectURL) return (liUrls[item.id] = root.URL.createObjectURL(liBlobs[item.id]));
+    if (item.kind === "photo" && liThumbs[item.id]) return liThumbs[item.id];
+    return null;
+  }
+  function liLoadThumbs(items) {
+    // The PC's photos: a small preview through your Drive (code 6). Asked once per photo.
+    if (offlineNow() || (app.code && app.code < 6)) return;
+    items.forEach(function (item) {
+      if (item.kind !== "photo" || liThumbs[item.id] !== undefined || liBlobs[item.id]) return;
+      liThumbs[item.id] = null;
+      mediaBlob(item.id).then(function (blob) {
+        if (blob) { renderLinkedIn(); return; }
+        return call("miniatura", item.id).then(function (data) { liThumbs[item.id] = "data:image/jpeg;base64," + data; renderLinkedIn(); });
+      }).catch(function () { /* Without a preview, its name shows. */ });
+    });
+  }
+  function mediaTile(item, remove) {
+    var tile = el("figure", null, "m-li-media " + item.kind), url = mediaUrl(item);
+    if (url && item.kind === "photo") { var image = el("img"); image.src = url; image.alt = item.name || "foto"; tile.appendChild(image); }
+    else if (url && item.kind === "video") { var video = el("video"); video.src = url; video.muted = true; video.playsInline = true; video.preload = "metadata"; tile.appendChild(video); }
+    else tile.appendChild(el("span", item.kind === "video" ? "🎬" : "📷", "m-li-media-icon"));
+    var state = (liPhone().media || {})[item.id], progress = (app.liProgress || {})[item.id];
+    var caption = item.kind === "video" ? "🎬 " + liMb(item.size || 0) + (typeof item.seconds === "number" ? " · " + Math.round(item.seconds) + " s" : "") : (item.name || "foto");
+    if (state && state.state === "error") caption = "⚠️ " + state.error;
+    else if (state && state.state === "waiting") caption += " · llegando a tu PC";
+    else if (progress && progress !== "done" && progress !== "missing") caption += " · subiendo " + progress;
+    else if (progress === "missing") caption = "⚠️ Este celular ya no tiene el archivo: quítalo y vuelve a agregarlo.";
+    tile.appendChild(el("figcaption", caption));
+    if (remove) {
+      var x = button("✕", remove, "m-li-media-x"); x.setAttribute("aria-label", "Quitar " + (item.kind === "video" ? "el video" : "la foto")); tile.appendChild(x);
+    }
+    return tile;
+  }
+  function liPreview(text, media, name) {
+    // As LinkedIn shows it: your name, the first lines with «…ver más», and the photos or the video.
+    var card = el("div", null, "m-li-preview"), head = el("div", null, "m-li-preview-head");
+    head.appendChild(el("span", String(name || "Tú").charAt(0).toUpperCase(), "m-li-avatar"));
+    var who = el("div"); who.appendChild(el("strong", name || "Tú")); who.appendChild(el("span", "Ahora · 🌐", "m-fine")); head.appendChild(who);
+    card.appendChild(head);
+    var full = String(text || ""), cut = full.length > 210 && !app.liMore;
+    var body = el("p", cut ? full.slice(0, 210).replace(/\s+\S*$/, "") + "…" : full, "m-li-preview-text");
+    card.appendChild(body);
+    if (cut) card.appendChild(button("ver más", function () { app.liMore = true; renderLinkedIn(); }, "m-li-more"));
+    var shown = media.filter(function (item) { return !item.deleted; });
+    if (shown.length) {
+      var grid = el("div", null, "m-li-preview-media n" + Math.min(shown.length, 4));
+      shown.slice(0, 4).forEach(function (item) { grid.appendChild(mediaTile(item, null)); });
+      card.appendChild(grid);
+    }
+    if (!full.trim() && !shown.length) card.appendChild(el("p", "Escribe algo para ver cómo se vería.", "m-fine"));
+    return card;
+  }
+  function liOpenEditor(post, project) {
+    var local = post ? liLocal(post.id) : null;
+    var pcMedia = post ? (post.media || []) : [];
+    app.liEditor = {id: post ? post.id : J.newId(), isNew: !post, text: post ? post.text : "", title: post ? post.title : "",
+      project: post ? (post.project || "") : (project || ""), newTopic: null, base_rev: post && !post.phoneOnly ? post.rev : (local && local.base_rev) || null,
+      media: (local && local.media ? local.media.map(function (item) { return Object.assign({}, item); }) : []).concat(
+        pcMedia.filter(function (item) { return !(local && (local.media || []).some(function (mine) { return mine.id === item.id || ((liPhone().media || {})[mine.id] || {}).target === item.id; })); })
+          .map(function (item) { return Object.assign({pc: true}, item); })),
+      preview: false, note: ""};
+    app.liConfirm = null; app.liMore = false; app.liView = "editor";
+    renderLinkedIn(); root.scrollTo(0, 0);
+  }
+  function liSaveEditor() {
+    var editor = app.liEditor, text = editor.text.trim();
+    if (!text && editor.isNew) { toast("Escribe el texto del post."); return; }
+    if (text.length > 3000) { toast("LinkedIn acepta hasta 3000 caracteres. Acórtalo un poco."); return; }
+    var topic = null;
+    if (editor.project === "__new") {
+      var title = (editor.newTopic && editor.newTopic.title || "").trim(), summary = (editor.newTopic && editor.newTopic.summary || "").trim();
+      if (!title || summary.length < 10) { toast("Ponle nombre al tema y cuenta en una frase de qué trata (10 letras o más)."); return; }
+      topic = {id: (editor.newTopic && editor.newTopic.id) || J.newId(), title: title.slice(0, 140), summary: summary.slice(0, 3000)};
+    }
+    var previous = liLocal(editor.id) || {};
+    var removedPc = editor.media.filter(function (item) { return item.pc && item.deleted; });
+    var entry = {id: editor.id, text: text, base_rev: editor.base_rev, project: topic ? "" : editor.project || "", new_topic: topic,
+      topic_title: topic ? topic.title : liTopicTitle(editor.project), title: editor.isNew ? "" : editor.title,
+      media: editor.media.filter(function (item) { return !item.pc; }).map(function (item) {
+        return {id: item.id, kind: item.kind, name: item.name, type: item.type, size: item.size, parts: item.parts, seconds: item.seconds, deleted: item.deleted || undefined};
+      }), remove_pc: removedPc.map(function (item) { return item.id; }).concat(previous.remove_pc || []),
+      updated_at: J.stamp(new Date())};
+    if (topic) entry.project = "phone-" + topic.id;
+    app.mine.li_drafts = union([app.mine.li_drafts, [entry]], "id");
+    editor.media.filter(function (item) { return item.deleted && !item.pc; }).forEach(function (item) { mediaDrop(item.id); });
+    app.liEditor = null; app.liView = "list";
+    render();
+    save(online().online ? "Borrador guardado: llega a tu PC en 1–2 min." : "Borrador guardado en este celular: llega a tu PC cuando haya señal y la prendas.");
+    liUpload();
+  }
+  function renderEditor(section) {
+    var editor = app.liEditor, linkedin = liData(), nodes = [];
+    var top = el("div", null, "m-li-bar");
+    top.appendChild(button("← Volver", function () { app.liEditor = null; app.liView = "list"; renderLinkedIn(); }));
+    top.appendChild(el("strong", editor.isNew ? "Post nuevo" : "Editar post"));
+    nodes.push(top);
+    var conflict = !editor.isNew && (liPhone().conflicts || {})[editor.id];
+    if (conflict) nodes.push(el("p", "⚠️ Este post también cambió en tu PC. Guárdalo y elige arriba cuál versión se queda.", "m-li-warn"));
+    // Topic: one of your pending projects, none, or a new one.
+    var topicLabel = el("label", "Tema"), pick = el("select");
+    pick.appendChild(Object.assign(el("option", "Sin tema"), {value: ""}));
+    (linkedin.topics || []).forEach(function (item) { var option = el("option", item.title); option.value = item.id; pick.appendChild(option); });
+    if (editor.project && editor.project !== "__new" && !(linkedin.topics || []).some(function (item) { return item.id === editor.project; })) {
+      var other = el("option", liTopicTitle(editor.project) || "Tema guardado"); other.value = editor.project; pick.appendChild(other);
+    }
+    pick.appendChild(Object.assign(el("option", "＋ Tema nuevo…"), {value: "__new"}));
+    pick.value = editor.project || "";
+    pick.addEventListener("change", function () { editor.project = pick.value; if (pick.value === "__new" && !editor.newTopic) editor.newTopic = {id: J.newId(), title: "", summary: ""}; renderLinkedIn(); });
+    topicLabel.appendChild(pick); nodes.push(topicLabel);
+    if (editor.project === "__new") {
+      var box = el("div", null, "m-li-newtopic"), name = el("input"), about = el("textarea");
+      name.maxLength = 140; name.placeholder = "Ej.: Brazo robótico con visión"; name.value = editor.newTopic.title;
+      about.rows = 2; about.maxLength = 3000; about.placeholder = "De qué trata, en una o dos frases (lo usa la IA si le pides el post)"; about.value = editor.newTopic.summary;
+      name.addEventListener("input", function () { editor.newTopic.title = name.value; });
+      about.addEventListener("input", function () { editor.newTopic.summary = about.value; });
+      var nameLabel = el("label", "Nombre del tema"); nameLabel.appendChild(name);
+      var aboutLabel = el("label", "De qué trata"); aboutLabel.appendChild(about);
+      box.appendChild(nameLabel); box.appendChild(aboutLabel); nodes.push(box);
+    }
+    var tabs = el("div", null, "m-li-switch");
+    tabs.appendChild(button("✏️ Escribir", function () { editor.preview = false; renderLinkedIn(); }, editor.preview ? "" : "active"));
+    tabs.appendChild(button("👁 Vista previa", function () { editor.preview = true; app.liMore = false; renderLinkedIn(); }, editor.preview ? "active" : ""));
+    nodes.push(tabs);
+    if (editor.preview) {
+      nodes.push(liPreview(editor.text, editor.media, linkedin.name || (root.DOBBY_OWNER || "")));
+      liLoadThumbs(editor.media);
+    } else {
+      var area = el("textarea", null, "m-li-area"), count = el("span", editor.text.length + " / 3000", "m-fine m-li-count");
+      area.rows = 10; area.maxLength = 3000; area.value = editor.text; area.placeholder = "¿Qué quieres contar? Escribe tu post aquí.";
+      area.setAttribute("aria-label", "Texto del post");
+      area.addEventListener("input", function () { editor.text = area.value; count.textContent = area.value.length + " / 3000"; count.classList.toggle("over", area.value.length > 2800); });
+      nodes.push(area); nodes.push(count);
+    }
+    // Photos and video.
+    var mediaBox = el("div", null, "m-li-media-box"), live = editor.media.filter(function (item) { return !item.deleted; });
+    var grid = el("div", null, "m-li-media-grid");
+    live.forEach(function (item) { grid.appendChild(mediaTile(item, function () { item.deleted = true; renderLinkedIn(); })); });
+    liLoadThumbs(live);
+    if (live.length) mediaBox.appendChild(grid);
+    var picker = el("input"); picker.type = "file"; picker.accept = "image/*,video/*"; picker.multiple = true; picker.hidden = true;
+    picker.addEventListener("change", function () { liAttach(picker.files); picker.value = ""; });
+    var full = live.length >= 4 || live.some(function (item) { return item.kind === "video"; });
+    var add = button(live.length ? "＋ Más fotos" : "📷 Agregar fotos o video", function () { picker.click(); }, "m-li-add");
+    add.disabled = full;
+    mediaBox.appendChild(add); mediaBox.appendChild(picker);
+    mediaBox.appendChild(el("span", "Hasta 4 fotos o 1 video (MP4/MOV, hasta 200 MB y 15 min). No las dos cosas.", "m-fine"));
+    if (app.code && app.code < 6 && live.some(function (item) { return !item.pc; }))
+      mediaBox.appendChild(el("p", "Para que tus fotos y videos lleguen a tu PC, pega el código de Google versión 6 (en tu PC: Ajustes → Celular → Tu propia app). Mientras, se quedan guardados aquí.", "m-li-warn"));
+    if (editor.note) mediaBox.appendChild(el("p", editor.note, "m-li-warn"));
+    nodes.push(mediaBox);
+    // The thumb bar: always at the bottom, easy with one hand.
+    var bar = el("div", null, "m-li-sticky");
+    bar.appendChild(button("Cancelar", function () { app.liEditor = null; app.liView = "list"; renderLinkedIn(); }));
+    bar.appendChild(button("💾 Guardar borrador", liSaveEditor, "m-primary"));
+    nodes.push(bar);
+    section.replaceChildren.apply(section, nodes);
+  }
+  function liResolve(post, choice) {
+    var conflict = post.conflict, previous = liLocal(post.id) || {id: post.id, media: []};
+    var keep = choice === "pc" ? conflict.pc_text : conflict.phone_text;
+    var entry = Object.assign({}, previous, {text: keep, base_rev: conflict.pc_rev, resolve: choice === "both" ? "pc" : choice, updated_at: J.stamp(new Date())});
+    var copies = [entry];
+    if (choice === "both") {
+      entry.text = conflict.pc_text;
+      copies.push({id: J.newId(), text: conflict.phone_text, project: post.project || "", topic_title: liTopicTitle(post.project), title: "",
+        media: [], base_rev: null, updated_at: J.stamp(new Date())});
+    }
+    app.mine.li_drafts = union([app.mine.li_drafts, copies], "id");
+    render();
+    save(choice === "pc" ? "Se queda la versión de tu PC." : choice === "phone" ? "Se queda la versión del celular (la de la PC queda en su historial)." : "Se quedan las dos: la del celular es un borrador nuevo.");
+  }
+  function liPostCard(post, linkedin) {
+    var box = el("article", null, "m-li-post " + post.status + (post.pending ? " pending" : "")), head = el("div", null, "m-li-head");
+    head.appendChild(el("strong", String(post.title || "Post").replace(/^Post de LinkedIn · /, "") || "Post de LinkedIn"));
+    head.appendChild(el("span", post.phoneOnly ? "Del celular" : LI_STATUS[post.status] || post.status, "m-li-chip " + post.status));
     box.appendChild(head);
     var facts = [];
+    var topic = liTopicTitle(post.project) || (post.local && post.local.topic_title) || "";
+    if (topic) facts.push("Tema: " + topic);
     if (post.status === "scheduled" && post.scheduled_at) facts.push("🗓 " + liWhen(post.scheduled_at));
     if (post.status === "published" && post.published_at) facts.push("Publicado " + ago(post.published_at, Date.now()));
-    if (post.photos) facts.push("📷 " + post.photos + (post.photos === 1 ? " foto" : " fotos"));
-    if (post.provider && post.status === "draft") facts.push("Lo escribió " + post.provider);
+    var media = (post.media || []).concat(((post.local && post.local.media) || []).filter(function (item) {
+      return !item.deleted && !(post.media || []).some(function (pc) { return pc.id === ((liPhone().media || {})[item.id] || {}).target; });
+    }));
+    var videos = media.filter(function (item) { return item.kind === "video"; }).length, photos = media.length - videos;
+    if (photos) facts.push("📷 " + photos + (photos === 1 ? " foto" : " fotos"));
+    if (videos) facts.push("🎬 video");
     if (facts.length) box.appendChild(el("span", facts.join(" · "), "m-fine"));
-    post.warnings.forEach(function (warning) { box.appendChild(el("span", "⚠️ " + warning, "m-li-warn")); });
-    var asked = liAsked(post.id);
-    var editing = app.liEdit && app.liEdit.id === post.id;
-    if (editing) {
-      var area = el("textarea"); area.rows = 9; area.maxLength = 3000; area.value = app.liEdit.text;
-      area.addEventListener("input", function () { app.liEdit.text = area.value; count.textContent = area.value.length + " / 3000"; });
-      var count = el("span", area.value.length + " / 3000", "m-fine");
-      box.appendChild(area); box.appendChild(count);
-      var row = el("div", null, "m-li-actions");
-      row.appendChild(button("Guardar en tu PC", function () {
-        if (!app.liEdit.text.trim()) { toast("El post no puede quedar vacío."); return; }
-        askPc({kind: "li_save", draft: post.id, rev: post.rev, text: app.liEdit.text.trim(), title: post.title}, "Texto enviado");
-        app.liEdit = null; render();
-      }, "m-primary"));
-      row.appendChild(button("Cancelar", function () { app.liEdit = null; render(); }));
-      box.appendChild(row);
+    if (post.pending) box.appendChild(el("span", "⏳ " + (online().online ? "Tu PC lo recibe en 1–2 min." : "Guardado aquí: llega a tu PC cuando haya señal y la prendas."), "m-li-sync"));
+    if (post.error) box.appendChild(el("span", "⚠️ " + post.error, "m-li-warn"));
+    (post.warnings || []).forEach(function (warning) { box.appendChild(el("span", "⚠️ " + warning, "m-li-warn")); });
+    if (post.conflict) {
+      var clash = el("div", null, "m-li-conflict");
+      clash.appendChild(el("strong", "Cambiaste este post en tu PC y en el celular"));
+      clash.appendChild(el("span", "No borré ninguna. Elige cuál se queda:", "m-fine"));
+      clash.appendChild(el("p", "💻 PC: " + post.conflict.pc_text, "m-li-version"));
+      clash.appendChild(el("p", "📱 Celular: " + post.conflict.phone_text, "m-li-version"));
+      var choose = el("div", null, "m-li-actions");
+      choose.appendChild(button("Usar la del celular", function () { liResolve(post, "phone"); }, "m-primary"));
+      choose.appendChild(button("Usar la de la PC", function () { liResolve(post, "pc"); }));
+      choose.appendChild(button("Guardar las dos", function () { liResolve(post, "both"); }));
+      clash.appendChild(choose); box.appendChild(clash);
       return box;
     }
     var text = el("p", post.text, "m-li-text" + (app.liOpen === post.id ? " open" : ""));
-    text.addEventListener("click", function () { app.liOpen = app.liOpen === post.id ? null : post.id; render(); });
+    text.addEventListener("click", function () { app.liOpen = app.liOpen === post.id ? null : post.id; renderLinkedIn(); });
     box.appendChild(text);
-    if (asked) { box.appendChild(el("span", "⏳ Tu PC lo está haciendo" + (online().online ? " (1–2 min)." : " cuando la prendas."), "m-fine")); return box; }
+    if (app.liOpen === post.id && media.length) {
+      var strip = el("div", null, "m-li-media-grid"); media.forEach(function (item) { strip.appendChild(mediaTile(item, null)); }); box.appendChild(strip);
+      liLoadThumbs(media);
+    }
+    var asked = liAsked(post.id);
+    if (asked) { box.appendChild(el("span", "⏳ " + (LI_ACTIONS[asked.kind] || "Tu PC") + ": tu PC lo hace" + (online().online ? " en 1–2 min." : " cuando la prendas."), "m-li-sync")); return box; }
     var confirm = app.liConfirm && app.liConfirm.id === post.id ? app.liConfirm : null;
-    if (confirm) {
-      var sure = el("div", null, "m-li-confirm");
-      sure.appendChild(el("strong", confirm.action === "li_publish" ? "¿Publicar ahora en LinkedIn?" : "¿Programar para " + liWhen(confirm.when) + "?"));
-      sure.appendChild(el("span", "Sale tal cual el texto de arriba" + (post.photos ? " con " + post.photos + (post.photos === 1 ? " foto" : " fotos") : "") +
-        ", en la cuenta " + (linkedin.name || "conectada en tu PC") + ". Lo hace tu PC; si el texto cambió allá, no publica nada.", "m-fine"));
-      var yes = el("div", null, "m-li-actions");
-      yes.appendChild(button(confirm.action === "li_publish" ? "Sí, publicar" : "Sí, programar", function () {
-        var request = {kind: confirm.action, draft: post.id, rev: post.rev, confirmed: true, title: post.title};
-        if (confirm.action === "li_schedule") request.when = confirm.when;
-        askPc(request, confirm.action === "li_publish" ? "Publicación enviada" : "Programación enviada");
-        app.liConfirm = null; render();
-      }, "m-primary"));
-      yes.appendChild(button("Cancelar", function () { app.liConfirm = null; render(); }));
-      sure.appendChild(yes); box.appendChild(sure);
-      return box;
-    }
+    if (confirm) { box.appendChild(liConfirmBox(post, confirm, linkedin, media)); return box; }
     var actions = el("div", null, "m-li-actions");
-    actions.appendChild(button("📋 Copiar", function () { liCopy(post.text); }));
     if (post.status === "draft") {
-      actions.appendChild(button("✏️ Editar", function () { app.liEdit = {id: post.id, text: post.text}; app.liConfirm = null; render(); }));
-      if (linkedin.connected) {
-        actions.appendChild(button("🚀 Publicar", function () { app.liConfirm = {id: post.id, action: "li_publish"}; render(); }, "m-primary"));
-        var when = el("input"); when.type = "datetime-local"; when.setAttribute("aria-label", "Fecha y hora para programar");
-        var plan = el("div", null, "m-li-plan"); plan.appendChild(when);
-        plan.appendChild(button("🗓 Programar", function () {
-          if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when.value)) { toast("Elige el día y la hora."); return; }
-          app.liConfirm = {id: post.id, action: "li_schedule", when: when.value}; render();
-        }));
-        box.appendChild(actions); box.appendChild(plan);
-        return box;
-      }
+      actions.appendChild(button("✏️ Editar", function () { liOpenEditor(post); }, "m-primary"));
+      actions.appendChild(button("👁 Ver", function () { app.liOpen = post.id; app.liPreview = app.liPreview === post.id ? null : post.id; app.liMore = false; renderLinkedIn(); }));
     }
-    if (post.status === "scheduled" && post.schedule)
-      actions.appendChild(button("Cancelar programación", function () { askPc({kind: "li_cancel", draft: post.id, schedule: post.schedule, title: post.title}, "Cancelación enviada"); }));
+    actions.appendChild(button("📋 Copiar", function () { liCopy(post.text); }));
     box.appendChild(actions);
+    if (app.liPreview === post.id) { box.appendChild(liPreview(post.text, media, linkedin.name)); liLoadThumbs(media); }
+    if (post.status === "draft") {
+      var ready = !post.pending && !post.phoneOnly && media.every(function (item) { return !item.kind || (post.media_ids || []).indexOf(item.id) >= 0; });
+      var go = el("div", null, "m-li-actions");
+      if (linkedin.connected && ready) {
+        go.appendChild(button("🚀 Publicar", function () { app.liConfirm = {id: post.id, action: "li_publish"}; renderLinkedIn(); }, "m-primary"));
+        go.appendChild(button("🗓 Programar", function () { app.liConfirm = {id: post.id, action: "li_schedule", when: ""}; renderLinkedIn(); }));
+      }
+      go.appendChild(button("✅ Ya lo publiqué", function () { app.liConfirm = {id: post.id, action: "li_done"}; renderLinkedIn(); }));
+      go.appendChild(button("🗑", function () { app.liConfirm = {id: post.id, action: "delete"}; renderLinkedIn(); }, "m-li-delete"));
+      box.appendChild(go);
+      if (!ready) box.appendChild(el("span", "Para publicar desde aquí, espera a que tu PC tenga este texto y sus fotos o video.", "m-fine"));
+      else if (!linkedin.connected) box.appendChild(el("span", "LinkedIn no está conectado en tu PC: cópialo y publícalo tú, y luego pulsa «Ya lo publiqué».", "m-fine"));
+    }
+    if (post.status === "scheduled" && post.schedule) {
+      var stop = el("div", null, "m-li-actions");
+      stop.appendChild(button("Cancelar programación", function () { askPc({kind: "li_cancel", draft: post.id, schedule: post.schedule, title: post.title}, "Cancelación enviada"); }));
+      box.appendChild(stop);
+    }
     return box;
   }
-  function linkedinTool() {
-    var linkedin = (app.pc && app.pc.linkedin) || {posts: [], topics: []}, posts = linkedin.posts || [];
-    var tool = el("details", null, "m-tool m-li"), body = el("div", null, "m-form");
-    var drafts = posts.filter(function (post) { return post.status !== "published"; });
-    tool.appendChild(el("summary", "💼 LinkedIn · " + drafts.length + (drafts.length === 1 ? " por publicar" : " por publicar")));
-    tool.open = app.liTool === true;
-    tool.addEventListener("toggle", function () { app.liTool = tool.open; });
-    var account = el("div", null, "m-li-account");
-    account.appendChild(el("span", linkedin.connected ? "Conectado como " + (linkedin.name || "tu cuenta") : "LinkedIn no está conectado en tu PC: puedes ver, editar y copiar; para publicar, conéctalo en DOBBY en la PC.", "m-fine"));
-    var open = el("a", "Abrir LinkedIn ↗", "m-link"); open.href = linkedin.profile_url || "https://www.linkedin.com/feed/"; open.target = "_blank"; open.rel = "noopener";
-    account.appendChild(open); body.appendChild(account);
-    var write = el("details", null, "m-tool-add"), form = el("div", null, "m-form");
-    write.appendChild(el("summary", "✍️ Post nuevo sobre un proyecto"));
-    var topic = el("select"); topic.setAttribute("aria-label", "Proyecto del post");
-    (linkedin.topics || []).forEach(function (item) { var option = el("option", item.title); option.value = item.id; topic.appendChild(option); });
-    if (!(linkedin.topics || []).length) form.appendChild(el("span", "No quedan proyectos sin post en tu perfil.", "m-fine"));
-    else {
-      topic.value = linkedin.topics[0].id;
-      form.appendChild(topic);
-      form.appendChild(button("Escribir con IA en mi PC", function () {
-        var chosen = (linkedin.topics || []).filter(function (item) { return item.id === topic.value; })[0];
-        askPc({kind: "li_post", project: topic.value, title: chosen ? chosen.title : ""}, "Post pedido");
-      }, "m-primary"));
+  function liConfirmBox(post, confirm, linkedin, media) {
+    var sure = el("div", null, "m-li-confirm"), yes = el("div", null, "m-li-actions");
+    var withMedia = media.length ? (media.some(function (item) { return item.kind === "video"; }) ? " con su video" : " con " + media.length + (media.length === 1 ? " foto" : " fotos")) : "";
+    var titles = {li_publish: "¿Publicar ahora en LinkedIn?", li_schedule: "¿Cuándo lo publico?", li_done: "¿Ya lo publicaste por fuera?", "delete": "¿Quitar este borrador?"};
+    sure.appendChild(el("strong", titles[confirm.action]));
+    if (confirm.action === "li_publish" || confirm.action === "li_schedule") {
+      sure.appendChild(el("span", "Sale tal cual este texto" + withMedia + ", en público, en la cuenta " + (linkedin.name || "conectada en tu PC") + ". Lo hace tu PC; si algo cambió allá, no publica nada.", "m-fine"));
+      if (media.some(function (item) { return item.kind === "video" && item.size > 50 * 1048576; })) sure.appendChild(el("span", "El video es grande: LinkedIn puede tardar unos minutos en procesarlo.", "m-fine"));
     }
-    write.appendChild(form); body.appendChild(write);
-    var groups = [["Por publicar", drafts], ["Publicados", posts.filter(function (post) { return post.status === "published"; })]];
-    groups.forEach(function (group) {
-      if (!group[1].length) return;
-      body.appendChild(el("h4", group[0] + " · " + group[1].length, "m-li-group"));
-      group[1].forEach(function (post) { body.appendChild(liPost(post, linkedin)); });
+    if (confirm.action === "li_schedule") {
+      var when = el("input"); when.type = "datetime-local"; when.value = confirm.when || ""; when.setAttribute("aria-label", "Fecha y hora para programar");
+      when.addEventListener("change", function () { confirm.when = when.value; });
+      sure.appendChild(when);
+    }
+    if (confirm.action === "li_done") sure.appendChild(el("span", "Lo marco como publicado" + (liTopicTitle(post.project) ? " y saco el tema «" + liTopicTitle(post.project) + "» de pendientes" : "") + ". Cuenta para tu racha igual que publicar desde DOBBY. No sube nada a LinkedIn.", "m-fine"));
+    if (confirm.action === "delete") sure.appendChild(el("span", "Va a «Eliminados» en tu PC: desde ahí lo puedes recuperar.", "m-fine"));
+    yes.appendChild(button(confirm.action === "li_publish" ? "Sí, publicar" : confirm.action === "li_schedule" ? "Sí, programar" : confirm.action === "li_done" ? "Sí, ya lo publiqué" : "Sí, quitarlo", function () {
+      if (confirm.action === "delete") {
+        var entry = Object.assign({}, liLocal(post.id) || {id: post.id, media: []}, {deleted: true, updated_at: J.stamp(new Date())});
+        app.mine.li_drafts = union([app.mine.li_drafts, [entry]], "id");
+        app.liConfirm = null; render(); save("Borrador quitado."); return;
+      }
+      var request = {kind: confirm.action, draft: post.id, rev: post.rev, text: post.text, media: post.media_ids || [], confirmed: true, title: post.title, project: post.project || ""};
+      if (confirm.action === "li_schedule") {
+        if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(confirm.when || "")) { toast("Elige el día y la hora."); return; }
+        request.when = confirm.when;
+      }
+      askPc(request, {li_publish: "Publicación enviada", li_schedule: "Programación enviada", li_done: "Marcado como publicado"}[confirm.action]);
+      app.liConfirm = null; render();
+    }, "m-primary"));
+    yes.appendChild(button("Cancelar", function () { app.liConfirm = null; renderLinkedIn(); }));
+    sure.appendChild(yes);
+    return sure;
+  }
+  function renderLinkedIn() {
+    var section = $("m-linkedin");
+    if (!section || !app.mine || app.tab !== "linkedin") return;
+    if (app.liView === "editor" && app.liEditor) { renderEditor(section); return; }
+    var linkedin = liData(), posts = liPosts(app.pc, app.mine), nodes = [el("h2", "LinkedIn", "m-page-title")];
+    var account = el("div", null, "m-li-account");
+    account.appendChild(el("span", linkedin.connected ? "Conectado como " + (linkedin.name || "tu cuenta") : "LinkedIn no está conectado en tu PC: escribe, edita y copia aquí; para publicar desde DOBBY, conéctalo en la PC.", "m-fine"));
+    var open = el("a", "Abrir LinkedIn ↗", "m-link"); open.href = linkedin.profile_url || "https://www.linkedin.com/feed/"; open.target = "_blank"; open.rel = "noopener";
+    account.appendChild(open); nodes.push(account);
+    // Pending topics: write it yourself, ask your PC's AI, or mark it done.
+    var topics = (linkedin.topics || []).filter(function (item) { return !liTopicAsked(item.id); });
+    var topicBox = el("details", null, "m-li-topics"); topicBox.open = app.liTopics === true;
+    topicBox.addEventListener("toggle", function () { app.liTopics = topicBox.open; });
+    topicBox.appendChild(el("summary", "📌 Temas pendientes · " + topics.length));
+    topics.forEach(function (item) {
+      var row = el("div", null, "m-li-topic");
+      row.appendChild(el("strong", item.title));
+      var acts = el("div", null, "m-li-actions");
+      acts.appendChild(button("✍️ Escribir", function () { liOpenEditor(null, item.id); }, "m-primary"));
+      acts.appendChild(button("✨ Con IA", function () { askPc({kind: "li_post", project: item.id, title: item.title}, "Post pedido a tu PC"); }));
+      acts.appendChild(button("✅ Ya lo publiqué", function () { app.liTopicDone = item.id; renderLinkedIn(); }));
+      row.appendChild(acts);
+      if (app.liTopicDone === item.id) {
+        var sure = el("div", null, "m-li-confirm");
+        sure.appendChild(el("strong", "¿Ya publicaste sobre «" + item.title + "»?"));
+        sure.appendChild(el("span", "Lo saco de pendientes y cuenta para tu racha. No sube nada a LinkedIn.", "m-fine"));
+        var yes = el("div", null, "m-li-actions");
+        yes.appendChild(button("Sí, ya lo publiqué", function () { askPc({kind: "li_done", project: item.id, confirmed: true, title: item.title}, "Tema marcado"); app.liTopicDone = null; render(); }, "m-primary"));
+        yes.appendChild(button("Cancelar", function () { app.liTopicDone = null; renderLinkedIn(); }));
+        sure.appendChild(yes); row.appendChild(sure);
+      }
+      topicBox.appendChild(row);
     });
-    if (!posts.length) body.appendChild(el("span", "Aún no hay posts. Pide uno arriba o hazlo en Empleo en tu PC.", "m-fine"));
-    tool.appendChild(body);
-    return tool;
+    if (!topics.length) topicBox.appendChild(el("span", "No quedan temas pendientes. Crea uno al escribir un post nuevo.", "m-fine"));
+    nodes.push(topicBox);
+    var waiting = posts.filter(function (post) { return post.status !== "published"; }), done = posts.filter(function (post) { return post.status === "published"; });
+    if (waiting.length) nodes.push(el("h3", "Por publicar · " + waiting.length, "m-li-group"));
+    waiting.forEach(function (post) { nodes.push(liPostCard(post, linkedin)); });
+    if (!waiting.length) nodes.push(el("p", "No tienes borradores. Pulsa «＋ Post nuevo» abajo.", "m-empty"));
+    if (done.length) {
+      var past = el("details", null, "m-li-done"); past.appendChild(el("summary", "Publicados · " + done.length));
+      done.forEach(function (post) { past.appendChild(liPostCard(post, linkedin)); });
+      nodes.push(past);
+    }
+    var newBar = el("div", null, "m-li-sticky");  // Within reach of the thumb, on a solid bar: it never covers a button.
+    newBar.appendChild(button("＋ Post nuevo", function () { liOpenEditor(null, ""); }, "m-li-fab m-primary"));
+    nodes.push(newBar);
+    section.replaceChildren.apply(section, nodes);
+    liCleanMedia();
+    liUpload();
+  }
+  function linkedinTool() {
+    // In Vacantes: a door to the LinkedIn page.
+    var posts = liPosts(app.pc, app.mine).filter(function (post) { return post.status !== "published"; });
+    var door = button("💼 LinkedIn · " + posts.length + " por publicar", function () { app.tab = "linkedin"; app.liView = "list"; render(); root.scrollTo(0, 0); }, "m-tool m-li-door");
+    return door;
   }
   // Tu semana (0.1.105): copy the prompt, paste it in Claude, ChatGPT or Muse, and paste their answer here.
   // The PC reads it (no AI) and saves it in your memories; from Sunday 19:00 to Tuesday 🔔 says which app is missing.
@@ -3673,7 +4136,7 @@ html.m-duo .m-title .m-dot{display:none}
     var pcVersion = app.pc && app.pc.version;
     $("m-foot").textContent = "DOBBY " + (root.DOBBY_APP_VERSION || "") + (pcVersion && pcVersion !== root.DOBBY_APP_VERSION
       ? " · tu PC tiene la " + pcVersion + ": esta app se pone al día cuando la PC la suba a tu Drive." : " · la misma versión que tu PC.");
-    ["chat", "game", "jobs", "apply", "style", "week", "study"].forEach(function (tab) { $("m-" + tab).hidden = tab !== app.tab; });
+    ["chat", "game", "jobs", "apply", "style", "week", "study", "linkedin"].forEach(function (tab) { $("m-" + tab).hidden = tab !== app.tab; });
     renderTop();
     if (!$("m-drawer").hidden) renderChatList();
     if (app.tab === "chat") renderChat();
@@ -3682,6 +4145,7 @@ html.m-duo .m-title .m-dot{display:none}
     if (app.tab === "style") renderStyle();
     if (app.tab === "week") renderWeek();
     if (app.tab === "study") renderStudy();
+    if (app.tab === "linkedin") renderLinkedIn();
     renderOffline();
   }
   function appParam(callback) {
