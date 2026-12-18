@@ -1789,7 +1789,7 @@ html.m-duo .m-title .m-dot{display:none}
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
-<script>window.DOBBY_APP_VERSION = "0.1.112";</script>
+<script>window.DOBBY_APP_VERSION = "0.1.113";</script>
 <script>// DOBBY en el celular (0.1.63): Racha y monedas, Vacantes, Registrar CV y Estilo. Desde 0.1.64, un chat con DOBBY:
 // lo sencillo lo contesta Gemini gratis aquí mismo; lo pesado va como recado a tu PC, que contesta con tus planes.
 // Corre dentro de la app web de Google Apps Script (static/movil/Code.gs): lee lo que dejó la PC (datos/pc.json) y lo que
@@ -3875,14 +3875,14 @@ html.m-duo .m-title .m-dot{display:none}
     if (item.state !== "enviada" && item.state !== "seguimiento") actions.appendChild(cvButton(item));
     if (next[0]) actions.appendChild(stateButton(next[0]));
     box.appendChild(actions);
-    // 0.1.110: once you like it, talk it over with the AI (your CV, likely questions, the pay). Nothing is sent by itself.
-    if (["interesa", "preparada", "enviada", "seguimiento"].indexOf(item.state) >= 0)
-      box.appendChild(button("💬 Hablar de esta vacante con la IA", function () { talkAbout(item); }, "m-talk"));
+    // 0.1.110: talk it over with the AI (your CV, likely questions, the pay). 0.1.113: on every vacancy. Nothing is sent by itself.
+    box.appendChild(button("💬 Hablar de esta vacante con la IA", function () { talkAbout(item); }, "m-talk"));
     // The rest, folded: on a phone a card shows only what you need to decide.
     var more = el("details", null, "m-more"), inside = el("div", null, "m-more-body");
     more.appendChild(el("summary", "Más"));
     var rating = item.rating || {};
     if (item.linkedin && item.linkedin.note) inside.appendChild(el("p", "Muse: " + item.linkedin.note, "m-fine m-muse"));
+    if (rating.trip) inside.appendChild(el("p", tripText(rating.trip, (app.pc && app.pc.talk && app.pc.talk.city) || ""), "m-fine"));
     if (rating.why) inside.appendChild(el("p", rating.why + (rating.who ? " (" + rating.who + ")" : "")));
     if (rating.role) inside.appendChild(el("p", rating.role, "m-fine"));
     [list("A favor", rating.pros && rating.pros.length ? rating.pros : item.fits), list("En contra", rating.cons && rating.cons.length ? rating.cons : item.gaps),
@@ -3898,6 +3898,11 @@ html.m-duo .m-title .m-dot{display:none}
     if (inside.children.length) box.appendChild(more);
     return box;
   }
+  // 0.1.113: «que me diga en cuánto tiempo está». The AI's estimate, never presented as exact.
+  function tripText(trip, city) {
+    var icon = /tren|train/i.test(trip.how || "") ? "🚆" : /bus|autob/i.test(trip.how || "") ? "🚌" : /coche|car/i.test(trip.how || "") ? "🚗" : /pie|walk/i.test(trip.how || "") ? "🚶" : "🧭";
+    return icon + " ~" + trip.minutes + " min" + (trip.how ? " en " + trip.how : "") + (city ? " desde " + city : "") + " (estimado por la IA)";
+  }
   function talkBrief(item) {
     var talk = (app.pc && app.pc.talk) || {}, hours = talk.hours || [8, 15], seen = [];
     [["A favor", item.fits], ["En contra", item.gaps], ["Por confirmar", item.confirm]].forEach(function (pair) {
@@ -3908,7 +3913,13 @@ html.m-duo .m-title .m-dot{display:none}
       if (pair[1]) offer.push(pair[0] + ": " + pair[1]);
     });
     if (item.summary) offer.push("Texto de la oferta: " + item.summary);
-    return "Me interesa esta vacante y quiero prepararme bien. Ayúdame con esto, en español y sin inventar experiencia que no tengo:\n"
+    // 0.1.113: for any vacancy; first, whether it is worth it (and how long the trip is, if it is not in your city).
+    var city = talk.city || "mi ciudad", zones = talk.zones || [], commute = talk.commute === 0 ? 0 : (talk.commute || 45);
+    var where = "Vivo en " + city + (zones.length ? " y también acepto " + zones.join(", ") : "") + (commute ? "; acepto hasta " + commute + " min de viaje." : ".");
+    return "Estoy viendo esta vacante. Ayúdame a decidir y a prepararme, en español, hablándome de tú y sin inventar experiencia que no tengo:\n"
+      + "0. ¿Me conviene? Conociendo mi perfil y lo que busco, dime con honestidad si vale la pena intentarlo y por qué. " + where
+      + " Si el lugar no es " + city + ", dime más o menos cuánto tardaría en llegar (transporte público y, si aplica, coche) y si cabe en mi máximo; "
+      + "estar fuera de mi ciudad no es motivo para descartarla si queda cerca.\n"
       + "1. Qué le falta a mi CV o a mi experiencia para esta oferta, y qué de lo que ya tengo debería agregar o destacar.\n"
       + "2. Preguntas que me podrían hacer en la entrevista según la publicación, con una idea de cómo responderlas, y 2–3 preguntas que yo debería hacerles.\n"
       + "3. Cuánto podría esperar ganar más o menos. Si el anuncio dice el sueldo, pásalo a por hora y por semana con " + hours[0] + "–" + hours[1] + " h semanales; "
