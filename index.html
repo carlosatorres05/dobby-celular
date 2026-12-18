@@ -1789,7 +1789,7 @@ html.m-duo .m-title .m-dot{display:none}
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
-<script>window.DOBBY_APP_VERSION = "0.1.111";</script>
+<script>window.DOBBY_APP_VERSION = "0.1.112";</script>
 <script>// DOBBY en el celular (0.1.63): Racha y monedas, Vacantes, Registrar CV y Estilo. Desde 0.1.64, un chat con DOBBY:
 // lo sencillo lo contesta Gemini gratis aquí mismo; lo pesado va como recado a tu PC, que contesta con tus planes.
 // Corre dentro de la app web de Google Apps Script (static/movil/Code.gs): lee lo que dejó la PC (datos/pc.json) y lo que
@@ -3192,7 +3192,9 @@ html.m-duo .m-title .m-dot{display:none}
     } else if (request.kind === "cv") {
       box.appendChild(el("span", (answer.action === "reused" ? "Te sirve: «" : "CV nuevo: «") + answer.cv.title + "»", "m-asked-title"));
       if (answer.why) box.appendChild(el("span", answer.why, "m-fine"));
-      [list("Revisa antes de enviarlo", answer.confirm), list("Si quieres, cámbiale", answer.tips)].forEach(function (node) { if (node) box.appendChild(node); });
+      [list("Revisa antes de enviarlo", answer.confirm), list("Si quieres, cámbiale", answer.tips),
+        list("Para que quepa en una página apagué (lo prendes en la PC, «Elegir viñetas»)", (answer.fit || {}).trimmed)].forEach(function (node) { if (node) box.appendChild(node); });
+      if (answer.fit && answer.fit.note) box.appendChild(el("span", answer.fit.note, "m-fine"));
       if (answer.cv.pdf) box.appendChild(button("📄 Descargar", function () { downloadCv(answer.cv); }, "m-primary"));
     } else {
       box.appendChild(el("span", "Agregado a Tus CV: «" + answer.cv.title + "»", "m-asked-title"));
