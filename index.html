@@ -536,6 +536,9 @@ html.m-duo .m-title .m-dot{display:none}
 .m-job-legend{margin:0}
 .m-chip.m-linkedin{border-color:#0a66c2;color:var(--ink)}.m-chip.m-linkedin.no{border-color:var(--line);color:var(--muted)}
 .m-talk{align-self:flex-start;font-size:13px}.m-muse{font-style:italic}
+/* 0.1.114: la vacante arriba del mensaje. */
+.m-asides{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.m-aside{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:4px 4px 4px 10px;border:1px solid var(--accent);border-radius:999px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-aside-x{min-width:32px;min-height:32px;border:0;background:transparent;color:inherit;font-size:18px}
 /* 0.1.111: LinkedIn en el celular, a una mano. */
 #m-linkedin{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
 #m-linkedin button{min-height:44px}
@@ -730,6 +733,7 @@ html.m-duo .m-title .m-dot{display:none}
       </details>
       <form id="m-chat-form" class="m-composer">
         <p id="m-chat-note" class="m-composer-note" hidden></p>
+        <div id="m-asides" class="m-asides" hidden></div>
         <div class="m-composer-box">
           <button id="m-tools" type="button" class="m-tools" aria-label="Opciones de mensaje" aria-controls="m-composer-options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
           <textarea id="m-chat-text" rows="1" maxlength="8000" placeholder="Escríbele a DOBBY" aria-label="Mensaje para DOBBY"></textarea>
@@ -1789,7 +1793,7 @@ html.m-duo .m-title .m-dot{display:none}
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
-<script>window.DOBBY_APP_VERSION = "0.1.113";</script>
+<script>window.DOBBY_APP_VERSION = "0.1.114";</script>
 <script>// DOBBY en el celular (0.1.63): Racha y monedas, Vacantes, Registrar CV y Estilo. Desde 0.1.64, un chat con DOBBY:
 // lo sencillo lo contesta Gemini gratis aquí mismo; lo pesado va como recado a tu PC, que contesta con tus planes.
 // Corre dentro de la app web de Google Apps Script (static/movil/Code.gs): lee lo que dejó la PC (datos/pc.json) y lo que
@@ -2017,16 +2021,20 @@ html.m-duo .m-title .m-dot{display:none}
       if (match) {
         if (!used[id]) {
           used[id] = match.answer ? "phone" : "pc";  // The phone's copy says more (why it went, if it searched).
-          if (used[id] === "phone") items.push({role: "me", text: match.text}, answerItem(match, thinking));
+          if (used[id] === "phone") items.push({role: "me", text: asideLine(match) + match.text}, answerItem(match, thinking));
         }
         if (used[id] === "phone") return;
       }
       items.push(message.role === "user" ? {role: "me", text: message.text} : {role: "it", who: message.who || "DOBBY", text: message.text, state: "ok"});
     });
     local.forEach(function (message) {
-      if (!used[String(message.id).toLowerCase()]) items.push({role: "me", text: message.text}, answerItem(message, thinking));
+      if (!used[String(message.id).toLowerCase()]) items.push({role: "me", text: asideLine(message) + message.text}, answerItem(message, thinking));
     });
     return items;
+  }
+  // 0.1.114: a vacancy that went with a message, shown small on top of it.
+  function asideLine(message) {
+    return (message.asides || []).map(function (aside) { return "💼 " + (aside.label || "Vacante") + "\n"; }).join("");
   }
   // Every chat: the topics of this phone and the PC's newest chats, a phone topic and its PC conversation as one.
   function chatList(pc, mine) {
@@ -2698,7 +2706,18 @@ html.m-duo .m-title .m-dot{display:none}
   function fit() {  // The box grows with the text, up to a few lines; «Enviar» only with something to send.
     var text = $("m-chat-text");
     text.style.height = "auto"; text.style.height = Math.min(text.scrollHeight, 168) + "px";
-    $("m-chat-send").disabled = !text.value.trim();
+    $("m-chat-send").disabled = !text.value.trim() && !(app.asides || []).length;
+  }
+  // 0.1.114 (Carlos): «Hablar de esta vacante» puts it as a small acotación above your message, not a long text.
+  function renderAsides() {
+    var box = $("m-asides"); if (!box) return;
+    box.innerHTML = ""; box.hidden = !(app.asides || []).length;
+    (app.asides || []).forEach(function (aside, index) {
+      var chip = el("span", "💼 " + aside.label, "m-aside");
+      var drop = el("button", "×", "m-aside-x"); drop.type = "button"; drop.setAttribute("aria-label", "Quitar la vacante");
+      drop.addEventListener("click", function () { app.asides.splice(index, 1); renderAsides(); fit(); });
+      chip.appendChild(drop); box.appendChild(chip);
+    });
   }
   function watch() {  // While a recado waits and the app is open, read Drive every 30 s to bring its answer.
     var pending = (app.mine.messages || []).some(function (message) { return message.route === "pc" && !((app.pc && app.pc.answers) || {})[message.id]; })
@@ -2782,7 +2801,11 @@ html.m-duo .m-title .m-dot{display:none}
       decision = {route: "pc", reason: app.hasKey === false ? "falta la clave de Gemini" : "falta actualizar el código de Google"};
     var history = conversationView(app.pc, app.mine, key, app.thinking), now = J.stamp(new Date());
     if (!onPc && app.mode === "elfo") decision = {route: "pc", reason: "Elfo libre"};  // 0.1.96: tu PC actúa, pidiéndote permiso aquí.
-    var message = {id: J.newId(), thread: key, at: now, updated_at: now, text: text, route: decision.route, reason: decision.reason || ""};
+    // A vacancy goes to your PC: only it can read the vacancy and your profile.
+    var asides = (app.asides || []).slice(0, 6);
+    if (asides.length && decision.route !== "pc") decision = {route: "pc", reason: "lleva una vacante", web: decision.web};
+    var message = {id: J.newId(), thread: key, at: now, updated_at: now, text: text || "Revisa la vacante.", route: decision.route, reason: decision.reason || ""};
+    if (asides.length) { message.asides = asides.map(function (aside) { return {kind: "vacancy", id: aside.id, label: aside.label}; }); app.asides = []; renderAsides(); }
     if (!onPc && app.mode === "elfo") message.elfo = true;
     if (onPc) message.conversation = key.slice(3);
     app.web = false;
@@ -3928,9 +3951,10 @@ html.m-duo .m-title .m-dot{display:none}
       + (talk.profile ? "\n\n# Mi perfil\n" + talk.profile : "") + (seen.length ? "\n\n# Lo que DOBBY ya notó\n" + seen.join("\n") : "");
   }
   function talkAbout(item) {
-    open(J.newId());
-    var box = $("m-chat-text"); box.value = talkBrief(item); fit(); box.focus();
-    toast("Listo: revisa el mensaje y pulsa Enviar. Puedes cambiarlo antes.");
+    app.asides = (app.asides || []).filter(function (aside) { return aside.id !== item.id; });
+    app.asides.push({id: item.id, label: item.title + (item.employer ? " · " + item.employer : "")});
+    open(app.thread || J.newId()); renderAsides(); fit(); $("m-chat-text").focus();
+    toast("La vacante quedó arriba de tu mensaje. Escribe tu pregunta; va a tu PC.");
   }
   function renderJobs() {
     var all = vacancies(app.pc, app.mine), featured = {}, section = $("m-jobs"), day = today();
@@ -4230,7 +4254,7 @@ html.m-duo .m-title .m-dot{display:none}
     $("m-chat-form").addEventListener("submit", function (event) {
       event.preventDefault();
       var text = $("m-chat-text").value.trim();
-      if (!text || !app.mine) return;
+      if ((!text && !(app.asides || []).length) || !app.mine) return;
       $("m-chat-text").value = ""; fit(); send(text);
     });
     $("m-chat-web").addEventListener("click", function () { app.web = !app.web; renderChat(); });
