@@ -5,8 +5,8 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#141516",
- "theme_color": "#141516",
+ "background_color": "#0a0e13",
+ "theme_color": "#0a0e13",
  "lang": "es",
  "description": "Tu DOBBY en el celular: chat, racha, tareas y vacantes.",
  "icons": [
