@@ -640,6 +640,12 @@ html.m-duo .m-title .m-dot{display:none}
 .m-note-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,transparent);font-size:17px}
 /* 0.1.121 · la regla de hashtags como aviso. */
 .m-li-tags{display:block;margin-top:4px;color:var(--muted);font-size:13px}
+
+/* 0.1.123: «🤖 Aplicar por mí» */
+.m-apply{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:12px;display:grid;gap:6px}
+.m-apply-title{margin:4px 0 0;font-weight:600;font-size:13px}
+.m-apply-row{display:grid;gap:4px;font-size:13px}
+.m-apply-row input,.m-apply-row select,.m-apply-row textarea{width:100%;font:inherit;box-sizing:border-box}
 </style>
 <style>/* Las cuatro poses de Gemini comparten una sola lámina, de izquierda a derecha. */
 [data-pose]::before {
@@ -2051,7 +2057,7 @@ html.m-duo .m-title .m-dot{display:none}
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
-<script>window.DOBBY_APP_VERSION = "0.1.122";</script>
+<script>window.DOBBY_APP_VERSION = "0.1.125";</script>
 <script>// DOBBY en el celular (0.1.63): Racha y monedas, Vacantes, Registrar CV y Estilo. Desde 0.1.64, un chat con DOBBY:
 // lo sencillo lo contesta Gemini gratis aquí mismo; lo pesado va como recado a tu PC, que contesta con tus planes.
 // Corre dentro de la app web de Google Apps Script (static/movil/Code.gs): lee lo que dejó la PC (datos/pc.json) y lo que
@@ -2466,6 +2472,17 @@ html.m-duo .m-title .m-dot{display:none}
       + "(p), una pista que ayude a recordar sin dar la respuesta (pista) y una respuesta corta y correcta (r, máximo 3 frases). "
       + "Responde SOLO con un arreglo JSON así: [{\"p\":\"…\",\"pista\":\"…\",\"r\":\"…\"}].\n\nTema o apuntes:\n" + String(topic).slice(0, 6000);
   }
+  // 0.1.123: ChatGPT's summary of an application (```dobby-aplicacion``` or ```dobby-enviada```), read from its answer.
+  var APPLY_BLOCK = /```\s*(dobby-aplicacion|dobby-enviada)\s*\n([\s\S]*?)```/g;
+  function applyBlock(text) {
+    var found = null, match;
+    APPLY_BLOCK.lastIndex = 0;
+    while ((match = APPLY_BLOCK.exec(String(text || "")))) {
+      try { var data = JSON.parse(match[2]); if (data && typeof data === "object") found = {kind: match[1], data: data}; } catch (error) { /* Not valid: ignored. */ }
+    }
+    return found;
+  }
+  function withoutApply(text) { return String(text || "").replace(APPLY_BLOCK, "").trim(); }
   // 0.1.121: the generic hashtags the rule forbids (the same list as workbench/hashtags.py; a test compares them).
   var LI_BANNED = ["engineering", "technology", "innovation", "success", "motivation", "future", "tech"];
   var pure = {emptyMine: emptyMine, union: union, gameData: gameData, play: play, vacancies: vacancies, appearanceOf: appearanceOf, themeOf: themeOf,
@@ -2473,7 +2490,7 @@ html.m-duo .m-title .m-dot{display:none}
     conversationView: conversationView, chatList: chatList, geminiRequest: geminiRequest, readGemini: readGemini, blocks: blocks,
     pcOnline: pcOnline, restartNotice: restartNotice, greeting: greeting, GEMINI_MODELS: GEMINI_MODELS, CODE_VERSION: CODE_VERSION,
     connectFrom: connectFrom, request: request, newTask: newTask, newSection: newSection,
-    liVideoProblem: liVideoProblem, liPosts: liPosts, liTagHint: liTagHint, LI_BANNED: LI_BANNED,
+    liVideoProblem: liVideoProblem, liPosts: liPosts, liTagHint: liTagHint, LI_BANNED: LI_BANNED, applyBlock: applyBlock, withoutApply: withoutApply,
     studyCard: studyCard, studyDue: studyDue, studyAnswer: studyAnswer, studyDecks: studyDecks, studyFromGemini: studyFromGemini, studyPrompt: studyPrompt};
   root.DobbyMovil = pure;
   if (typeof module !== "undefined" && module.exports) { module.exports = pure; return; }
@@ -2854,7 +2871,9 @@ html.m-duo .m-title .m-dot{display:none}
     $("m-chat-note").textContent = onPc ? "💻 Chat de tu PC" + (entry && entry.project ? " · " + entry.project : "") + ": lo que escribas va como recado a esta conversación."
       : elfo ? "🧝 Elfo libre: tu PC hace cosas por ti (archivos, comandos, apps). Antes de cada acción te pregunta aquí; tarda 1–3 min en ir y volver por Drive."
       : "🌐 El próximo mensaje va a tu PC y busca en internet.";
-    items.forEach(function (item) {
+    var lastApply = -1;  // 0.1.123: only the latest application summary of the chat can be acted on.
+    items.forEach(function (item, index) { if (item.role !== "me" && item.state === "ok" && applyBlock(item.text)) lastApply = index; });
+    items.forEach(function (item, index) {
       if (item.role === "me") { nodes.push(el("div", item.text, "m-msg me")); return; }
       var bubble = el("div", null, "m-msg it" + (item.state === "ok" ? "" : item.state === "problem" ? " problem" : " wait"));
       bubble.appendChild(el("span", item.who, "m-who"));
@@ -2863,6 +2882,7 @@ html.m-duo .m-title .m-dot{display:none}
       else if (item.state === "wait" && elfQuestion(item.id)) bubble.appendChild(elfCard(item.id));
       else if (item.state === "wait" && liveAnswer(item.id)) { bubble.appendChild(formatted(liveAnswer(item.id))); bubble.appendChild(dots("Tu PC sigue escribiendo")); }
       else if (item.state === "wait") bubble.appendChild(dots(state.online ? "Esperando a tu PC, que está prendida" : "Esperando a que prendas tu PC"));
+      else if (applyBlock(item.text)) { bubble.appendChild(formatted(withoutApply(item.text))); bubble.appendChild(applyCard(applyBlock(item.text), key, index === lastApply)); }
       else bubble.appendChild(formatted(item.text));
       nodes.push(bubble);
     });
@@ -2872,6 +2892,80 @@ html.m-duo .m-title .m-dot{display:none}
     if (seen !== app.seen && items.length && list.lastChild) showLast(list.lastChild);
     app.seen = seen;
     watch();
+  }
+  // 0.1.123: «🤖 Aplicar por mí». Your PC (ChatGPT, Elfo libre) fills it in Chrome; its summary becomes a card here and only
+  // your «Enviar aplicación» makes it send. Every app it opens asks you here first.
+  function applyRecado(key, text, apply) {
+    var now = J.stamp(new Date()), message = {id: J.newId(), thread: key, at: now, updated_at: now, text: text, route: "pc", reason: "aplicar por ti", elfo: true, apply: apply};
+    if (/^pc:/.test(key)) message.conversation = key.slice(3);
+    toPc(message, "aplicar por ti");
+  }
+  function applyFromPhone(item) {
+    var words = "🤖 Aplicar por mí\n\nTu PC (ChatGPT en Elfo libre) abre la oferta en Chrome, llena la aplicación y sube tu CV. Tu nombre, correo y teléfono le llegan a ChatGPT. "
+      + "Cada app que abra te la pregunta aquí. Si piden iniciar sesión, lo haces tú en la PC.\n\nNo envía nada: al final te enseña las respuestas y tú confirmas.";
+    if (/linkedin\.com/i.test(item.url || "")) words += "\n\nEs de LinkedIn: busca la página de la empresa; si no hay, te la deja lista y la envías tú.";
+    if (!root.confirm(words)) return;
+    var key = "aplicar-" + item.id;
+    open(key);
+    applyRecado(key, "🤖 Aplicar por mí: " + item.title + (item.employer ? " · " + item.employer : ""), {step: "llenar", vacancy_id: item.id});
+  }
+  function applyCard(block, key, active) {
+    var box = el("div", null, "m-apply"), data = block.data || {};
+    if (block.kind === "dobby-enviada") {
+      box.appendChild(el("strong", data.estado === "enviada" ? "✅ Enviada" + (data.confirmacion ? " · " + data.confirmacion : "") : "No se envió" + (data.nota ? ": " + data.nota : "")));
+      return box;
+    }
+    var names = {lista: "Lista para que la revises", falta_sesion: "Falta que inicies sesión en tu PC", solo_linkedin: "Solo está en LinkedIn: la envías tú", no_se_pudo: "No se pudo llenar"};
+    box.appendChild(el("strong", "🤖 " + (names[data.estado] || "Aplicación") + (data.donde ? " · " + data.donde : "")));
+    if (data.nota) box.appendChild(el("p", data.nota, "m-fine"));
+    var editable = active && data.estado === "lista", answers = [], fields = [], send = null;
+    function ready() { if (send) send.disabled = answers.some(function (entry) { return !entry.field.value.trim(); }); }
+    if ((data.sin_responder || []).length && (editable || data.estado === "solo_linkedin")) {
+      box.appendChild(el("p", "Contesta tú (no lo sabía):", "m-apply-title"));
+      data.sin_responder.forEach(function (item) {
+        var row = el("label", null, "m-apply-row"), field;
+        row.appendChild(el("span", item.pregunta));
+        if (item.opciones && item.opciones.length) {
+          field = el("select"); var blank = el("option", "Elige…"); blank.value = ""; field.appendChild(blank);
+          item.opciones.forEach(function (option) { var node = el("option", option); node.value = option; field.appendChild(node); });
+        } else field = el("input");
+        field.addEventListener("input", ready); field.addEventListener("change", ready);
+        answers.push({pregunta: item.pregunta, field: field}); row.appendChild(field); box.appendChild(row);
+      });
+    }
+    if ((data.campos || []).length) {
+      var more = el("details", null, "m-more"); more.appendChild(el("summary", (data.estado === "solo_linkedin" ? "Respuestas para copiar" : "Lo que llenó") + " (" + data.campos.length + ")"));
+      data.campos.forEach(function (item) {
+        var row = el("label", null, "m-apply-row"), field = el(String(item.respuesta || "").length > 80 ? "textarea" : "input");
+        row.appendChild(el("span", item.pregunta)); field.value = item.respuesta || ""; field.readOnly = !editable;
+        if (editable) fields.push({pregunta: item.pregunta, field: field, before: item.respuesta || ""});
+        row.appendChild(field);
+        if (data.estado === "solo_linkedin") row.appendChild(button("Copiar", function () { copyText(field.value); }, "m-link"));
+        more.appendChild(row);
+      });
+      box.appendChild(more);
+    }
+    if (!active) return box;
+    var actions = el("div", null, "m-actions");
+    if (editable) {
+      send = button("✅ Enviar aplicación", function () {
+        applyRecado(key, "✅ Enviar aplicación", {step: "enviar",
+          answers: answers.map(function (entry) { return {pregunta: entry.pregunta, respuesta: entry.field.value.trim()}; }),
+          corrections: fields.filter(function (entry) { return entry.field.value !== entry.before; }).map(function (entry) { return {pregunta: entry.pregunta, respuesta: entry.field.value}; })});
+      });
+      ready(); actions.appendChild(send);
+    }
+    if (data.estado === "falta_sesion" || data.estado === "no_se_pudo")
+      actions.appendChild(button(data.estado === "falta_sesion" ? "Ya inicié sesión, sigue" : "Intentar otra vez", function () {
+        applyRecado(key, data.estado === "falta_sesion" ? "Ya inicié sesión, sigue" : "Inténtalo otra vez", {step: "seguir"});
+      }));
+    box.appendChild(actions);
+    if (editable) box.appendChild(el("p", "Nada se envía hasta que pulses «Enviar aplicación».", "m-fine"));
+    if (data.estado === "solo_linkedin") box.appendChild(el("p", "Cuando la envíes en LinkedIn, márcala como Enviada en Empleo.", "m-fine"));
+    return box;
+  }
+  function copyText(text) {
+    if (root.navigator && root.navigator.clipboard) root.navigator.clipboard.writeText(text).then(function () { toast("Copiado."); }, function () { toast("No se pudo copiar."); });
   }
   function liveAnswer(id) {  // 0.1.122: what your PC has written so far for this message (pc.json «writing»).
     return id ? ((app.pc && app.pc.writing) || {})[id] || "" : "";
@@ -4266,6 +4360,14 @@ html.m-duo .m-title .m-dot{display:none}
     box.appendChild(actions);
     // 0.1.110: talk it over with the AI (your CV, likely questions, the pay). 0.1.113: on every vacancy. Nothing is sent by itself.
     box.appendChild(button("💬 Hablar de esta vacante con la IA", function () { talkAbout(item); }, "m-talk"));
+    // 0.1.123: «🤖 Aplicar por mí» (your PC fills it; you confirm before it is sent).
+    var application = item.application && item.application.status !== "cancelada" ? item.application : null;
+    if (application && application.status !== "enviada") box.appendChild(button("🤖 Ver la aplicación · " + application.status_text, function () {
+      var mine = (app.mine.messages || []).some(function (message) { return message.thread === "aplicar-" + item.id; });
+      open(mine ? "aplicar-" + item.id : "pc:" + application.conversation_id);
+    }, "m-talk"));
+    else if (item.url && item.state !== "enviada" && item.state !== "seguimiento" && item.rating && item.rating.stars >= 4)  // 0.1.124: only 4–5 ★.
+      box.appendChild(button("🤖 Aplicar por mí", function () { applyFromPhone(item); }, "m-talk"));
     // The rest, folded: on a phone a card shows only what you need to decide.
     var more = el("details", null, "m-more"), inside = el("div", null, "m-more-body");
     more.appendChild(el("summary", "Más"));
